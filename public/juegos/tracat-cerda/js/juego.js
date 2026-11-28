@@ -271,13 +271,28 @@ document.addEventListener("DOMContentLoaded", () => {
             return false;
         }
 
+        const enlaceLineaDelTiempo = document.getElementById("timeline");
+        enlaceLineaDelTiempo.hidden = true;
+
         camino.push(posicion);
+
         if (posicion === destino) {
             superado = true;
+
             if (numero === desbloqueado && numero < niveles.length - 1) {
                 desbloqueado = numero + 1;
             }
+
             mostrarAviso("victoria", "correcto");
+
+            const enlaceLineaDelTiempo = document.getElementById("timeline");
+            const ultimoNivel = numero === niveles.length - 1;
+
+            if (ultimoNivel) {
+                localStorage.setItem("juego2Superado", "true");
+                enlaceLineaDelTiempo.hidden = false;
+                enlaceLineaDelTiempo.focus();
+            }
         } else if (posicion === plaza) {
             mostrarAviso("continuaPlaza", "correcto");
         } else {
