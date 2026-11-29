@@ -122,10 +122,6 @@ button, select { font: inherit; }
 .btn.secondary { background: var(--papel); color: var(--tinta); }
 .btn:hover { filter: brightness(1.08); }
 
-.dpad { flex: none; display: none; grid-template-columns: repeat(3, 52px); grid-template-areas: ". up ." "left down right"; gap: 4px; justify-content: center; }
-.dpad button { min-height: 44px; border: 2px solid var(--tinta); border-radius: 10px; background: var(--papel); font-size: 1.2rem; cursor: pointer; }
-.dpad [data-dir="up"] { grid-area: up; } .dpad [data-dir="left"] { grid-area: left; } .dpad [data-dir="down"] { grid-area: down; } .dpad [data-dir="right"] { grid-area: right; }
-
 /* Tarjeta de fin de nivel */
 .overlay { position: fixed; inset: 0; background: rgba(43, 42, 40, 0.55); display: grid; place-items: center; padding: 1rem; z-index: 30; overflow: auto; }
 .overlay[hidden] { display: none; }
@@ -142,35 +138,4 @@ button, select { font: inherit; }
   .site-footer { display: none; }
 }
 
-/* Móvil: una sola columna. Arriba el tablero; abajo, siempre a la vista, el mensaje, la línea, los datos y la cruceta */
-@media (max-width: 820px) {
-  .layout { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; gap: 0.4rem; width: calc(100% - 1rem); margin: 0.3rem auto; }
-  .board { --cell: 15px; }
-  .top { gap: 0.4rem 0.6rem; padding: 0.3rem 0.5rem; }
-  .brand span { display: none; }
-  .top h1 { font-size: 1rem; padding-left: 0.5rem; }
-  .levels button { min-height: 34px; padding: 0.2rem 0.6rem; font-size: 0.85rem; }
-  .lang span { display: none; }
-  .lang select { min-height: 34px; padding: 0.1rem 0.3rem; }
-  .mission { font-size: 0.85rem; }
-  .game { gap: 0.3rem; }
-  .message { height: 3.4rem; font-size: 0.85rem; }
-  .line-selector { min-height: 48px; padding: 0.2rem 0.6rem; }
-  .line-selector p { font-size: 0.85rem; }
-  .line-btn { min-width: 52px; min-height: 36px; }
-  .dpad { display: grid; }
-  .panel { padding: 0.4rem; display: grid; gap: 0.4rem; overflow: visible; }
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; text-align: center; }
-  .stats div { display: block; border: 0; padding: 0; }
-  .stats dt { font-size: 0.7rem; }
-  .stats dd { font-size: 1rem; }
-  .legend, .panel .hint { display: none; }
-  .panel-buttons { grid-template-columns: repeat(3, 1fr); gap: 0.3rem; }
-  .btn { min-height: 38px; padding: 0.2rem 0.3rem; font-size: 0.75rem; }
-}
 @media (prefers-reduced-motion: reduce) { #token { transition: none; } .cell.goal.ready { animation: none; } }
-
-/* En pantallas pequeñas los nombres de estación se escriben más pequeños para que no se pisen */
-@media (max-width: 480px) {
-  .name { font-size: 0.58rem; }
-}

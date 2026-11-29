@@ -32,7 +32,7 @@ El juego es un laberinto: se mueve una ficha por las vías del metro de Barcelon
 Sí. Los tres mapas están dibujados a mano como un esquema simplificado del centro de Barcelona, con los colores reales de las líneas (L1 roja, L2 morada, L3 verde y L4 amarilla) y las estaciones en su orden real. Los cruces también son reales: Passeig de Gràcia une la L2, la L3 y la L4, Universitat la L1 y la L2, Catalunya la L1 y la L3, y Urquinaona la L1 y la L4. Las distancias y los ángulos no están a escala: las vías son rectas en ángulo recto, para que se vean bien en una cuadrícula. Cada mapa es una lista de textos que se puede cambiar a mano en `levels.js`.
 
 **¿Por qué la pantalla del juego es fija?**
-Para que los botones de línea y la cruceta se vean siempre, sin hacer scroll. La página ocupa toda la ventana (`height: 100vh` y `overflow: hidden`) y se reparte con Flexbox: arriba el nivel, en el centro el tablero y abajo el mensaje y los botones de línea. Las casillas tienen un tamaño fijo (`--cell`). Si el mapa no cabe, la ventana del tablero tiene scroll y, después de cada movimiento, `followToken` llama a `scrollIntoView` para dejar la ficha en el centro.
+Para que los botones de línea se vean siempre, sin hacer scroll. La página ocupa toda la ventana (`height: 100vh` y `overflow: hidden`) y se reparte con Flexbox: arriba el nivel, en el centro el tablero y abajo el mensaje y los botones de línea. Las casillas tienen un tamaño fijo (`--cell`). Si el mapa no cabe, la ventana del tablero tiene scroll y, después de cada movimiento, `followToken` llama a `scrollIntoView` para dejar la ficha en el centro.
 
 **¿Cómo sabe el jugador a dónde ir al final?**
 La estación de destino lleva una bandera ⚑. Al coger el último trozo el juego dice «ve a Urquinaona», y la estación se ilumina con un halo verde.
@@ -79,8 +79,8 @@ El enunciado lo prohíbe. El tablero son `div` con CSS Grid, y la ficha es un `d
 **¿Cómo funcionan los idiomas?**
 Todos los textos están en `lang.js` con claves. La función `t("clave")` devuelve el texto del idioma actual. Los textos fijos del HTML llevan `data-i18n` y `applyTexts` los rellena.
 
-**¿Cómo funciona en el móvil?**
-Hay una cruceta con botones y el tablero se adapta al ancho. Se ha probado en 375 px sin desbordes.
+**¿Funciona en el móvil?**
+No: el juego está pensado para ordenador (versión web), como pide el enunciado. Se juega con el teclado: flechas o WASD.
 
 **¿Qué mejorarías?**
 Comprobar los datos curiosos de las estaciones con la información oficial de TMB, identificar al jugador con la sesión de Laravel y añadir más niveles con nuevas estaciones.
