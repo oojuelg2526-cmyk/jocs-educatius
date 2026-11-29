@@ -13,7 +13,7 @@ Pruebas (los 3 niveles tienen solución y la mejor ruta es la que dice `bestMove
 npm test
 ```
 
-Se mueve la ficha con las flechas o WASD (o la cruceta en el móvil).
+Se mueve la ficha con las flechas o WASD.
 
 ## Los 3 niveles
 | Nivel | Qué pasa | Mejor ruta |
