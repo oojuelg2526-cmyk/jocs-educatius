@@ -7,7 +7,7 @@ Versión actual: **3 niveles más largos**, con JavaScript sencillo (sin módulo
 cd public/juegos/metro
 npx serve .
 ```
-Se juega con las flechas o WASD (o la cruceta en el móvil).
+Se juega con las flechas o WASD.
 
 ## Qué hace el juego, en una frase
 Recorres el metro de Barcelona recogiendo los trozos del plano de Cerdà y llegas a **Urquinaona**. En el nivel 2 una estación está cerrada y hay que rodear cambiando de línea; en el nivel 3 hay tiempo límite y los nombres están ocultos.
@@ -41,7 +41,7 @@ Recorres el metro de Barcelona recogiendo los trozos del plano de Cerdà y llega
 - `startLevel(n)`: crea la partida del nivel, dibuja y arranca el reloj con `setInterval`.
 - `step(dir)`: pasa el movimiento a `move()` y enseña el mensaje que toque.
 - `endLevel()`: para el reloj, guarda la sesión y enseña la tarjeta de victoria o de tiempo agotado.
-- Eventos: `keydown` (teclas), `click` (cruceta, línea, ayuda, reiniciar), `change` (idioma).
+- Eventos: `keydown` (teclas), `click` (línea, ayuda, reiniciar), `change` (idioma).
 
 ## Qué pasa desde que abres hasta que ganas
 1. Se carga la página: `main.js` pone el idioma y abre el nivel que toca.
