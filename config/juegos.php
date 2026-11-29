@@ -1,7 +1,7 @@
 <?php
 
 // Los cuatro juegos de la aventura, en el orden en que se desbloquean.
-// "carpeta" es la carpeta exacta dentro de public/juegos/ y "slug" el código de la tabla games.
+// "carpeta" es la carpeta exacta dentro de public/juegos/ y "slug" identifica el juego en la web.
 // Los textos van en catalán; public/js/idioma.js los traduce en el navegador.
 return [
     [
@@ -15,12 +15,12 @@ return [
     ],
     [
         'numero' => 2,
-        'slug' => 'eixample',
-        'carpeta' => 'Eixample',
-        'nombre' => 'Reconstrueix l’Eixample',
-        'descripcion' => 'Col·loca les illes seguint les regles de Cerdà.',
+        'slug' => 'tracat-cerda',
+        'carpeta' => 'tracat-cerda',
+        'nombre' => 'Traça el camí de Cerdà',
+        'descripcion' => 'Connecta dues boques de metro i recupera els pergamins del plànol.',
         'autor' => 'Roger Durán',
-        'icono' => '🧱',
+        'icono' => '🗺️',
     ],
     [
         'numero' => 3,

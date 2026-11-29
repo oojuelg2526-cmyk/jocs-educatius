@@ -1,12 +1,6 @@
 /* Papel, tinta y tipografía de la portada. */
 .juego-trazado {
-    background-color: var(--papel);
     background-image: repeating-linear-gradient(0deg, transparent 0 5px, #6f522609 5px 6px);
-}
-
-.juego-trazado > .cabecera {
-    background: var(--papel-2);
-    border-bottom: 1px solid var(--linea);
 }
 
 .juego-trazado .cabecera-interior {
@@ -14,33 +8,12 @@
     gap: .35rem 1rem;
 }
 
-.control-idioma {
-    display: flex;
-    align-items: center;
-    gap: .5rem;
-}
-
-.control-idioma select {
-    background: var(--papel-2);
-    border: 1px solid var(--linea);
-    border-radius: 4px;
-    padding: .35rem;
-}
-
 .contenido {
     padding-block: clamp(1.4rem, 4vw, 3rem) 2rem;
 }
 
-.presentacion h1 {
-    font-size: clamp(2.2rem, 6vw, 4.25rem);
-    letter-spacing: -.045em;
-    color: var(--tinta);
-}
-
-.presentacion p {
-    max-width: 58ch;
-    margin-block: .75rem 1.35rem;
-    color: var(--tinta-suave);
+.presentacion {
+    margin-bottom: 1.35rem;
 }
 
 .distribucion {
@@ -50,21 +23,17 @@
     gap: 1rem;
 }
 
-.papel {
+.juego-trazado .tarjeta {
     padding: clamp(.8rem, 2.5vw, 1.6rem);
-    background: var(--papel-2);
-    border: 1px solid var(--linea);
-    border-radius: 6px;
-    box-shadow: var(--sombra);
-    min-width: 0;
+    border-color: var(--linea);
 }
 
-.mapa {
-    border-top: 3px solid var(--azul);
+.juego-trazado .mapa {
+    border-top-color: var(--azul);
 }
 
-.cuaderno {
-    border-top: 3px solid var(--rojo);
+.juego-trazado .cuaderno {
+    border-top-color: var(--rojo);
 }
 
 .cuaderno p {
@@ -82,16 +51,27 @@
     margin-bottom: 0;
 }
 
-.cabecera-mapa {
+.cabecera-mapa,
+.contadores,
+.niveles,
+.acciones,
+.leyenda {
     display: flex;
     flex-wrap: wrap;
+}
+
+.cabecera-mapa {
     align-items: baseline;
     justify-content: space-between;
     gap: .35rem .85rem;
     margin-bottom: .85rem;
 }
 
-#pasos {
+.contadores {
+    gap: .25rem .85rem;
+}
+
+.contadores p {
     margin: 0;
     font-weight: 650;
     font-variant-numeric: tabular-nums;
@@ -124,7 +104,6 @@
 .casilla {
     display: grid;
     place-items: center;
-    position: relative;
     min-width: 0;
     aspect-ratio: 1;
     border: 1px solid #a39a847a;
@@ -151,15 +130,29 @@
     outline-offset: -4px;
 }
 
-.casilla span,
-.simbolo {
-    display: grid;
-    place-items: center;
-    line-height: 1;
+.casilla img,
+.simbolo,
+.distintivo {
+    pointer-events: none;
 }
 
-.casilla span {
-    pointer-events: none;
+.casilla img {
+    width: min(72%, 2.75rem);
+}
+
+.simbolo,
+.distintivo {
+    width: 1.65rem;
+    height: 1.65rem;
+    max-width: 85%;
+    border-radius: .3rem;
+}
+
+.distintivo {
+    display: grid;
+    place-items: center;
+    font-weight: bold;
+    line-height: 1;
 }
 
 .casilla.norte {
@@ -182,27 +175,65 @@
     background-color: #e6e9e4;
 }
 
-.casilla.trazada[data-tipo="calle"] span {
+.casilla.trazada[data-tipo="calle"]::after {
+    content: "";
     width: .55rem;
     height: .55rem;
     border-radius: 50%;
     background: var(--azul);
 }
 
-.casilla[data-tipo="origen"] span,
-.casilla[data-tipo="destino"] span,
-.casilla[data-tipo="plaza"] span,
+.casilla[data-tipo="origen"] img,
+.casilla[data-tipo="destino"] img,
+.casilla[data-tipo="plaza"] img,
 .simbolo {
-    width: 1.65rem;
-    height: 1.65rem;
     border: 1px solid currentColor;
-    border-radius: 50%;
+    border-radius: .3rem;
     background: var(--papel-2);
 }
 
-.casilla[data-tipo="destino"],
-.simbolo.destino {
+.simbolo {
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
+.casilla[data-tipo="destino"] {
     color: var(--rojo-oscuro);
+}
+
+.casilla[data-tipo="origen"] .distintivo,
+.distintivo.origen {
+    background: var(--azul);
+    color: var(--papel-2);
+}
+
+.casilla[data-tipo="destino"] .distintivo,
+.distintivo.destino {
+    background: var(--rojo-oscuro);
+    color: var(--papel-2);
+}
+
+.casilla[data-tipo="pergamino"] .distintivo,
+.distintivo.pergamino {
+    background: #f4e5b8;
+    color: var(--sepia);
+    border: 1px solid currentColor;
+}
+
+.casilla.trazada[data-tipo="pergamino"] .distintivo {
+    font-size: 0;
+}
+
+.casilla.trazada[data-tipo="pergamino"] .distintivo::after {
+    content: "✓";
+    font-size: 1rem;
+    color: var(--verde);
+}
+
+.casilla[data-tipo="residencial"],
+.casilla[data-tipo="equipamiento"] {
+    background-color: var(--papel-3);
+    cursor: default;
 }
 
 .casilla[data-tipo="verde"],
@@ -218,17 +249,14 @@
     color: var(--sepia);
 }
 
-.casilla[data-tipo="plaza"] span,
+.casilla[data-tipo="plaza"] img,
 .simbolo.plaza {
     background: #f4e5b8;
 }
 
 .leyenda {
-    display: flex;
-    flex-wrap: wrap;
     gap: .55rem .85rem;
-    padding: 0;
-    list-style: none;
+    margin-block: .65rem 1rem;
 }
 
 .leyenda li {
@@ -246,8 +274,6 @@
 
 .niveles,
 .acciones {
-    display: flex;
-    flex-wrap: wrap;
     gap: .5rem;
 }
 
@@ -255,25 +281,19 @@
     margin-bottom: .85rem;
 }
 
-.niveles button,
-.acciones button {
+.niveles button {
     min-height: 44px;
     min-width: 44px;
-    padding: .4rem .8rem;
     border: 1px solid var(--linea);
-    border-radius: 4px;
-    background: var(--papel-2);
-    cursor: pointer;
 }
 
-.niveles button[aria-current="step"],
-#siguiente {
+.niveles button[aria-current="step"] {
     color: var(--papel-2);
     background: var(--azul);
     border-color: var(--azul);
 }
 
-button:disabled {
+.juego-trazado button:disabled {
     opacity: .58;
     cursor: default;
 }

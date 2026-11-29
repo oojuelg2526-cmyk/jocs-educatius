@@ -396,7 +396,7 @@ function terminarNivel() {
   if (ultimo) {
     contenido.push(crear("p", "intro", t("final_texto")));
     botones = [
-      { texto: t("ir_eixample"), alPulsar: () => location.assign("../Eixample/index.html") },
+      { texto: t("ir_trazado"), alPulsar: () => location.assign("../tracat-cerda/index.html") },
       { texto: t("volver"), alPulsar: () => empezarNivel(1) },
       repetir
     ];

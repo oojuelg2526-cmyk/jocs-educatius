@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('titulo', 'Jocs')
 @section('clave_titulo', 'titulo.juegos')
-@section('descripcion', 'Els quatre jocs de la ruta pel centre de Barcelona: Memory, Eixample, línia del temps i metro. Es juguen en ordre.')
+@section('descripcion', 'Els quatre jocs de la ruta pel centre de Barcelona: Memory, traçat de Cerdà, línia del temps i metro. Es juguen en ordre.')
 
 @section('contenido')
     <p class="antetitulo" data-i18n="juegos.antetitulo">Ruta pel centre de Barcelona</p>
