@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ca">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,6 +8,7 @@
     <link rel="stylesheet" href="../../css/web.css">
     <link rel="stylesheet" href="css/juego.css">
 </head>
+
 <body class="juego-trazado">
     <a class="saltar" href="#contenido" data-texto="saltar">Ves al contingut</a>
     <header class="cabecera">
@@ -26,7 +28,8 @@
     <main id="contenido" class="contenedor contenido">
         <header class="presentacion">
             <h1 class="titulo-pagina" data-texto="titulo">Traça el camí de Cerdà</h1>
-            <p class="entradilla" data-texto="relato">A la taula de Cerdà, traça un camí a peu entre dues boques de metro i recupera els pergamins del plànol.</p>
+            <p class="entradilla" data-texto="relato">A la taula de Cerdà, traça un camí a peu entre dues boques de
+                metro i recupera els pergamins del plànol.</p>
         </header>
 
         <section id="bloqueo" class="tarjeta" hidden>
@@ -49,11 +52,14 @@
                             <p id="pergaminos">0</p>
                         </div>
                     </div>
-                    <div id="tablero" role="group" aria-labelledby="titulo-mapa" aria-describedby="controles" tabindex="-1"></div>
+                    <div id="tablero" role="group" aria-labelledby="titulo-mapa" aria-describedby="controles"
+                        tabindex="-1"></div>
                     <p id="aviso" role="status" data-estado="informacion"></p>
                     <div class="acciones">
-                        <button type="button" id="siguiente" class="boton boton-principal" data-texto="siguiente" hidden>Nivell següent</button>
-                        <a id="linea-tiempo" class="boton boton-principal" href="../lineaDelTiempo/index.html" data-texto="lineaTiempo" hidden>Continua cap a la línia del temps</a>
+                        <button type="button" id="siguiente" class="boton boton-principal" data-texto="siguiente"
+                            hidden>Nivell següent</button>
+                        <a id="linea-tiempo" class="boton boton-principal" href="../lineaDelTiempo/index.html"
+                            data-texto="lineaTiempo" hidden>Continua cap a la línia del temps</a>
                         <button type="button" id="deshacer" class="boton" data-texto="deshacer">Desfés un pas</button>
                         <button type="button" id="reiniciar" class="boton" data-texto="reiniciar">Reinicia</button>
                     </div>
@@ -76,12 +82,15 @@
                         <li><span data-icono="equipamiento">Equipament</span></li>
                         <li><span data-icono="pergamino">Pergamí</span></li>
                     </ul>
-                    <p id="controles" data-texto="controles">Arrossega amb el ratolí o el dit. També pots tocar cada casella o prémer Retorn a l’origen i continuar amb les fletxes.</p>
+                    <p id="controles" data-texto="controles">Arrossega amb el ratolí o el dit. També pots tocar cada
+                        casella o prémer Retorn a l’origen i continuar amb les fletxes.</p>
                 </aside>
             </div>
         </div>
     </main>
+    <script src="/js/sesion.js"></script>
     <script src="../../js/progresion.js"></script>
     <script type="module" src="js/juego.js"></script>
 </body>
+
 </html>

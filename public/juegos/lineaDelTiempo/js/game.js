@@ -413,31 +413,19 @@ const DATOS_NIVEL_3 = [
 document.addEventListener("DOMContentLoaded", () => {
     const textos = {
         ca: {
-<<<<<<< HEAD
             bloqueado: "Completa la línia del temps, per poder jugar al joc del metro.",
-=======
-            bloqueado: "Completa el Memory i el traçat de Cerdà per jugar a la línia del temps.",
->>>>>>> 53abc09 (Aplica las ocho fichas de DWEC y desbloquea Cerdà tras Memory)
             portada: "Torna a la portada",
             metro: "Continua cap al metro",
             reintentar: "Torna-ho a provar"
         },
         es: {
-<<<<<<< HEAD
             bloqueado: "Completa la línea del tiempo, para poder jugar al juego del metro.",
-=======
-            bloqueado: "Completa Memory y el trazado de Cerdà para jugar a la línea del tiempo.",
->>>>>>> 53abc09 (Aplica las ocho fichas de DWEC y desbloquea Cerdà tras Memory)
             portada: "Volver a la portada",
             metro: "Continuar al Metro",
             reintentar: "Volver a intentarlo"
         },
         en: {
-<<<<<<< HEAD
             bloqueado: "Complete the timeline to play the underground game.",
-=======
-            bloqueado: "Complete Memory and Cerdà’s route to play the timeline.",
->>>>>>> 53abc09 (Aplica las ocho fichas de DWEC y desbloquea Cerdà tras Memory)
             portada: "Back to the home page",
             metro: "Continue to the Metro",
             reintentar: "Try again"

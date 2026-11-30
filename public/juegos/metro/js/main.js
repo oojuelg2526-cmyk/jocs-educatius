@@ -182,15 +182,6 @@ function onKey(e) {
 }
 document.addEventListener("keydown", onKey);
 
-// Botones de la cruceta (para el móvil)
-function onDirButton(e) {
-  step(e.currentTarget.dataset.dir);
-}
-const dirButtons = document.querySelectorAll("[data-dir]");
-for (let i = 0; i < dirButtons.length; i++) {
-  dirButtons[i].addEventListener("click", onDirButton);
-}
-
 // Botones de nivel (arriba)
 function onLevelButton(e) {
   const button = e.target.closest("[data-level]");
