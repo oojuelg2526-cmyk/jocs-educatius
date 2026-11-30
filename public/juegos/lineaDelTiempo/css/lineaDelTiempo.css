@@ -1,0 +1,347 @@
+/* Estilo común de los 4 juegos: base, tipografía, cabecera, pie y botones.
+   Se incluye en cada index.html después de variables.css y antes del CSS propio del juego.
+   Los colores y medidas salen de variables.css (las mismas que la landing, web.css). */
+
+:root {
+    --borde: 2px solid var(--tinta);
+    --dorado: #b8860b;
+    /* las estrellas */
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--papel);
+    color: var(--tinta);
+    font-family: var(--letra-cuerpo);
+    line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+    font-family: var(--letra-titulo);
+    line-height: 1.15;
+    margin: 0;
+}
+
+button,
+input,
+select {
+    font: inherit;
+}
+
+:focus-visible {
+    outline: 3px solid var(--azul);
+    outline-offset: 3px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* ---------- Cabecera: papel claro con filete de tinta, como la de la landing ---------- */
+.cabecera,
+.top {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding: 0.6rem 1rem;
+    background: var(--papel-2);
+    color: var(--tinta);
+    border-bottom: var(--borde);
+}
+
+.cabecera h1,
+.top h1 {
+    font-size: 1.25rem;
+    color: var(--tinta);
+    font-variant: normal;
+}
+
+/* ---------- Pie ---------- */
+.pie,
+.site-footer {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    background: var(--papel-2);
+    border-top: var(--borde);
+    color: var(--tinta-suave);
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.pie p,
+.site-footer p {
+    margin: 0;
+}
+
+.pie a,
+.site-footer a {
+    color: var(--azul);
+}
+
+/* ---------- Botones y selectores ---------- */
+.boton-comun,
+.cabecera select,
+.top select {
+    min-height: 44px;
+    padding: 0.4rem 0.9rem;
+    border: var(--borde);
+    border-radius: var(--radio);
+    background: var(--papel);
+    color: var(--tinta);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.boton-comun:hover {
+    background: var(--papel-3);
+}
+
+.boton-comun:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.boton-comun.principal {
+    background: var(--rojo);
+    border-color: var(--rojo-oscuro);
+    color: #fff;
+}
+
+.boton-comun.principal:hover {
+    background: var(--rojo-oscuro);
+}
+
+/* Tarjeta de papel */
+.tarjeta-comun {
+    background: var(--papel-2);
+    border: var(--borde);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+}
+
+/* Variables comunes de «Cerdà perdió el plano»: colores, tipografías y medidas.
+   Las usan la web (web.css) y los juegos, para que todo tenga el mismo estilo. */
+
+:root {
+    --papel: #f3ead6;
+    --papel-2: #faf5e9;
+    --papel-3: #ede2c6;
+    --tinta: #2b2a28;
+    --tinta-suave: #57524a;
+    --linea: #cbbd9c;
+    --rojo: #a63d2a;
+    --rojo-oscuro: #8a3122;
+    --verde: #35624f;
+    --azul: #2a4668;
+    --sepia: #6f5226;
+    --radio: 10px;
+    --sombra: 0 2px 0 rgba(43, 42, 40, 0.12);
+    --letra-titulo: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    --letra-cuerpo: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --ancho: 1100px;
+}
+
+/* =========================================
+   CSS DEL JUEGO LÍNEA DEL TIEMPO
+   ========================================= */
+
+/* Regla graduada (Línea del tiempo) */
+.timeline-ruler {
+    display: flex;
+    gap: 0.75rem;
+    padding: 1.25rem 1rem 2.8rem 1rem;
+    background: linear-gradient(to bottom, #d4ba8a, #c0a068);
+    border: 3px solid var(--ink);
+    border-radius: 8px;
+    position: relative;
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+/* Marcas de la regla en la parte inferior */
+.timeline-ruler::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 20px;
+    background-image: repeating-linear-gradient(to right, var(--ink) 0, var(--ink) 2px, transparent 2px, transparent 10px),
+        repeating-linear-gradient(to right, var(--ink) 0, var(--ink) 1px, transparent 1px, transparent 5px);
+    background-size: 10px 20px, 5px 10px;
+    background-repeat: repeat-x;
+    background-position: bottom;
+    border-top: 1px solid var(--ink);
+}
+
+/* Zonas donde soltar las tarjetas */
+.drop-zone {
+    flex: 1;
+    min-width: 112px;
+    height: 162px;
+    border: 2px dashed var(--ink-soft);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.22);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: all 0.2s;
+}
+
+/* Indicador ordinal debajo del hueco (ej: "Hito 1", "Hito 2") para no regalar la fecha */
+.drop-zone::after {
+    content: attr(data-posicion);
+    position: absolute;
+    bottom: -26px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+}
+
+.drop-zone.drag-over {
+    background: rgba(184, 134, 11, 0.35);
+    border-color: var(--gold);
+    border-style: solid;
+}
+
+/* Contenedor de las tarjetas a elegir */
+.cards-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    justify-content: center;
+    min-height: 180px;
+    padding: 1rem;
+    background: var(--paper-2);
+    border: 2px solid var(--line);
+    border-radius: 8px;
+}
+
+/* Tarjetas históricas (Draggables) */
+.history-card {
+    width: 106px;
+    height: 152px;
+    background: var(--paper);
+    border: 2px solid var(--ink-soft);
+    border-radius: 4px;
+    padding: 0.35rem;
+    box-sizing: border-box;
+    cursor: grab;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+    box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.15);
+    transition: transform 0.12s, box-shadow 0.12s, border-color 0.2s;
+}
+
+.history-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--ink);
+}
+
+.history-card:active {
+    cursor: grabbing;
+}
+
+.history-card.dragging {
+    opacity: 0.5;
+    transform: scale(1.05);
+    box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+/* Contenedor de la fotografía histórica */
+.history-card .card-img {
+    width: 100%;
+    height: 74px;
+    background: #dcd0b8;
+    border: 1px solid var(--ink-soft);
+    border-radius: 2px;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.history-card .card-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    /* Efecto fotográfico de archivo antiguo acorde con la paleta sepia */
+    filter: sepia(0.35) contrast(1.05);
+    transition: filter 0.2s;
+}
+
+.history-card:hover .card-img img {
+    filter: sepia(0.1) contrast(1.08);
+}
+
+.history-card .card-title {
+    font-size: 0.74rem;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--ink);
+    margin-top: 0.25rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.history-card .card-date {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+    background: rgba(203, 189, 156, 0.45);
+    padding: 1px 6px;
+    border-radius: 3px;
+    width: 90%;
+}
+
+/* Caja de pistas educativas */
+.hint-box {
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    background: var(--paper-2);
+    border-left: 4px solid var(--gold);
+    border-radius: 4px;
+    font-size: 0.9rem;
+}
+
+/* Animaciones de error/acierto */
+.error-shake {
+    animation: shake 0.4s;
+    border-color: var(--red);
+}
+
+@keyframes shake {
+
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+
+    25% {
+        transform: translateX(-5px);
+    }
+
+    50% {
+        transform: translateX(5px);
+    }
+
+    75% {
+        transform: translateX(-5px);
+    }
+}
