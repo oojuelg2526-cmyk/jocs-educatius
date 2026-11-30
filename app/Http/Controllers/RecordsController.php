@@ -36,13 +36,13 @@ class RecordsController extends Controller
             $desde = now()->startOfWeek(); // desde el lunes
         }
 
-        // Partidas de jugadores activos con puntos, de más a menos puntos.
+        // Partidas de usuarios activos con puntos (de cualquier rol), de más a menos puntos.
         $partidas = GameSession::with('user')
             ->where('game_id', $juego->id)
             ->where('date_time', '>=', $desde)
             ->where('final_score', '>', 0)
             ->whereHas('user', function ($consulta) {
-                $consulta->where('role', 'player')->where('is_active', true);
+                $consulta->where('is_active', true);
             })
             ->orderByDesc('final_score')
             ->orderBy('date_time') // a igualdad de puntos, gana quien llegó antes

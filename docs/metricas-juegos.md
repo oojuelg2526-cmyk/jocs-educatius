@@ -12,7 +12,7 @@ Cada `index.html` de juego carga `<script src="/js/sesion.js"></script>` antes d
 | `Cerda.sesionActual(juego)` | `session_id` (UUID v4) de esta visita al juego. Se guarda en `sessionStorage` (`cerda_session_<juego>`): si se recarga la página sigue la misma sesión; al cerrar la pestaña, la próxima visita es otra. |
 | `Cerda.nuevaSesion(juego)` | Crea una sesión nueva y la devuelve. |
 | `Cerda.inicioSesion(juego)` / `Cerda.segundosDeSesion(juego)` | Cuándo empezó la visita (`cerda_inicio_<juego>`) y los segundos que lleva, para `session_length`. |
-| `Cerda.enviar(datos)` | `fetch` POST JSON a `/api/guardar-metricas`. Si falla la red o el servidor da error, solo avisa en la consola: el juego sigue. |
+| `Cerda.enviar(datos)` | `fetch` POST JSON a `/api/guardar-metricas` con la cookie de sesión de la web y el token CSRF (cookie `XSRF-TOKEN` → cabecera `X-XSRF-TOKEN`). Si el token ha caducado (419), pide `/` para tener uno nuevo y reenvía una vez. Si falla la red o el servidor da error, solo avisa en la consola: el juego sigue. |
 
 Como los juegos usan una ruta absoluta (`/js/sesion.js`), se tienen que abrir desde la web (`php artisan serve`), no con doble clic en el archivo.
 
@@ -23,7 +23,7 @@ Comunes a todos: `username`, `session_id`, `game`, `date_time`, `session_length`
 | Juego (`game`) | Nivel | Campos propios | Notas |
 |---|---|---|---|
 | Memory (`memory`) | `level` | `errors_made` (fallos), `moves_count` (parejas giradas), `help_clicks` (pistas), `stars`, `completed: true` | Lo envía `guardarIntento` en `js/pantalla.js`. También guarda la copia en `cerda_sessions`. |
-| Eixample (`eixample`) | `level` | `errors_made` (planos comprobados con error), `moves_count` (piezas puestas y quitadas), `help_clicks` (ayudas), `completed: true` | Lo envía `enviarMetricas` en `js/principal.js`. `final_score` es la puntuación del juego (`1000 − 10·movimientos − 50·ayudas`). No tiene estrellas: no se envían (la BD guarda 0). El tiempo del nivel cuenta desde que se abre el nivel; si se recarga la página, vuelve a empezar. |
+| Traça el camí de Cerdà (`tracat-cerda`) | — | — | Todavía no envía métricas (pendiente de Roger). El slug ya existe en la BD (antes el juego 2 era `eixample`; la carpeta `Eixample` ya no se enlaza). |
 | Línea del Tiempo (`timeline`) | `nivel_jugado` | `errors_made`, `hints_used` | Lo envía `guardarMetricasBD` en `js/game.js`. El controlador traduce `nivel_jugado` → `level` y `hints_used` → `help_clicks`. No envía `completed` (solo se envía al ganar; el servidor lo da por superado). |
 | Metro (`metro`) | `level` | `moves_count`, `help_clicks`, `stars`, `completed` | Lo arma `buildPayload` en `js/storage.js`. |
 
@@ -31,9 +31,15 @@ Comunes a todos: `username`, `session_id`, `game`, `date_time`, `session_length`
 
 - `cd public/js && npm test`: `sesion.js` (usuario, limpieza del nombre, UUID, sesión estable por juego, `enviar` sin romper si falla `fetch`).
 - `cd public/juegos/memory && npm test` y `cd public/juegos/metro && npm test`: pruebas propias de cada juego (las de Metro cargan también `sesion.js`).
-- `php artisan test`: `tests/Feature/MetricasJuegosTest.php` envía a la API el JSON exacto de cada juego y comprueba el 201 y las filas; `MetricasApiTest.php` prueba las reglas de la API.
+- `php artisan test`: `tests/Feature/MetricasJuegosTest.php` envía a la API el JSON exacto de cada juego y comprueba el 201 y las filas; `MetricasApiTest.php` prueba las reglas de la API y `MetricasSesionTest.php` quién se queda la partida (con sesión, invitado) y que sale en `/records` y `/admin`.
 - A mano: `php artisan serve`, jugar un nivel y mirar en la pestaña Red del navegador la petición a `/api/guardar-metricas` (respuesta 201).
 
-## Limitación conocida (decisión del proyecto)
+## Quién se queda la partida
 
-La API no pide contraseña ni token: cualquiera puede enviar métricas con el nombre de otro jugador, y todos los que juegan sin iniciar sesión se juntan bajo el usuario `invitado`. Es una decisión del proyecto para que los juegos sean estáticos y sencillos, no un fallo oculto. Lo que sí se impide: usar un administrador (403) y reutilizar una sesión de otro usuario o de otro juego (403).
+La ruta lleva el middleware `web` (sesión y CSRF), así que el servidor sabe quién ha iniciado sesión:
+
+- **Con sesión** (jugador, admin o superadmin): la partida es del usuario autenticado. El `username` que envía el juego no cuenta, así nadie juega a nombre de otro. Un usuario desactivado recibe 403.
+- **Sin sesión**: la partida es de una cuenta de invitado con el `username` enviado (normalmente `invitado`). Se crea la primera vez con un correo `@jugador.local`, que nadie puede usar al registrarse. Si el nombre es de una cuenta registrada (jugador con contraseña, admin o superadmin), 403: hay que iniciar sesión.
+- También se impide reutilizar una sesión de otro usuario o de otro juego (403).
+
+Las partidas de todos los roles salen en `/records` (si la cuenta está activa) y en `/admin`; las de los administradores se ven allí, pero solo se modifican o borran las de jugadores.
