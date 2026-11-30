@@ -57,14 +57,15 @@ class MetricasJuegosTest extends TestCase
         $this->assertSame('memory', GameSession::find($sesion)->game->slug);
     }
 
-    // Eixample/js/principal.js → enviarMetricas (sin estrellas)
-    public function test_eixample(): void
+    // Juego 2 (tracat-cerda): aún no envía métricas. Se prueba con los campos que enviaba
+    // el antiguo Eixample (sin estrellas) para que el slug nuevo ya funcione cuando las envíe.
+    public function test_juego_2_tracat_cerda(): void
     {
         $sesion = '7a2e3d4c-5b6f-4071-9283-a4b5c6d7e8f9';
         $this->postJson('/api/guardar-metricas', [
             'username' => 'maria',
             'session_id' => $sesion,
-            'game' => 'eixample',
+            'game' => 'tracat-cerda',
             'level' => 2,
             'date_time' => '2026-11-24T09:10:00.000Z',
             'session_length' => 300,
@@ -140,7 +141,7 @@ class MetricasJuegosTest extends TestCase
     public function test_un_jugador_en_los_cuatro_juegos(): void
     {
         $this->test_memory();
-        $this->test_eixample();
+        $this->test_juego_2_tracat_cerda();
         $this->test_linea_del_tiempo();
         $this->test_metro();
 

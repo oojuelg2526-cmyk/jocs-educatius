@@ -32,12 +32,12 @@ class AdminController extends Controller
             ->paginate(self::POR_PAGINA, ['*'], 'pagina_usuarios')
             ->withQueryString();
 
+        // Partidas de todos: jugadores, invitados y también las que juegan los administradores
         $partidas = GameSession::with(['user', 'game'])
-            ->whereHas('user', function ($consulta) use ($buscar) {
-                $consulta->where('role', 'player');
-                if ($buscar !== '') {
-                    $consulta->where('username', 'like', "%{$buscar}%");
-                }
+            ->when($buscar !== '', function ($consulta) use ($buscar) {
+                $consulta->whereHas('user', function ($donde) use ($buscar) {
+                    $donde->where('username', 'like', "%{$buscar}%");
+                });
             })
             ->orderByDesc('final_score')
             ->orderByDesc('date_time')
@@ -59,7 +59,9 @@ class AdminController extends Controller
         $request->merge(['email' => mb_strtolower(trim((string) $request->input('email')))]);
         $datos = $request->validateWithBag('usuario_'.$usuario->id, [
             'username' => ['required', 'string', 'alpha_dash', 'max:40', Rule::unique('users', 'username')->ignore($usuario->id)],
-            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($usuario->id)],
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($usuario->id),
+                // El dominio de invitado solo lo ponen los juegos (puede quedarse, pero no ponerse a mano)
+                Rule::when($request->input('email') !== $usuario->email, ['not_regex:/@jugador\.local$/i'])],
         ]);
 
         $antes = $usuario->only(['username', 'email']);

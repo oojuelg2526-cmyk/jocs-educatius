@@ -9,8 +9,12 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 // Recibe el resultado de un nivel de cualquier juego y lo guarda en la base de datos.
+// La ruta lleva la sesión de la web (middleware "web"), así que se sabe quién ha iniciado sesión:
+//   - con sesión, la partida es del usuario autenticado, sea jugador, admin o superadmin;
+//   - sin sesión, la partida es de una cuenta de invitado con el nombre que envía el juego.
 class MetricasController extends Controller
 {
     public function guardar(Request $request): JsonResponse
@@ -26,7 +30,8 @@ class MetricasController extends Controller
 
         // Se comprueba que los datos son correctos. Si no, Laravel responde con el error 422.
         $datos = $request->validate([
-            'username' => ['required', 'alpha_dash', 'max:40'],
+            // Con sesión no hace falta: se usa el usuario autenticado
+            'username' => [Rule::requiredIf($request->user() === null), 'nullable', 'alpha_dash', 'max:40'],
             'session_id' => ['required', 'uuid'],
             'game' => ['required', 'exists:games,slug'],
             'level' => ['required', 'integer', 'between:1,3'],
@@ -50,13 +55,8 @@ class MetricasController extends Controller
         $juego = Game::where('slug', $datos['game'])->first();
         $nivel = $juego->levels()->where('level_no', $datos['level'])->first();
 
-        // El jugador se crea la primera vez que envía datos.
-        $usuario = User::firstOrCreate(
-            ['username' => $datos['username']],
-            ['email' => $datos['username'].'@jugador.local', 'password' => Str::random(40), 'role' => 'player']
-        );
-        // Los administradores no se pueden usar desde aquí.
-        if ($usuario->role !== 'player') {
+        $usuario = $this->jugador($request, $datos['username'] ?? null);
+        if ($usuario === null) {
             return response()->json(['message' => 'Usuario no permitido.'], 403);
         }
 
@@ -106,6 +106,33 @@ class MetricasController extends Controller
         DB::commit();
 
         return response()->json(['ok' => true], 201);
+    }
+
+    // Quién ha jugado la partida. Devuelve null si no se puede guardar a ese nombre.
+    private function jugador(Request $request, ?string $nombre): ?User
+    {
+        // 1. Con sesión iniciada: el usuario autenticado, sea cual sea su rol.
+        //    El nombre que envía el juego no cuenta, así nadie juega a nombre de otro.
+        $autenticado = $request->user();
+        if ($autenticado !== null) {
+            if (! $autenticado->is_active) {
+                return null;
+            }
+            return $autenticado;
+        }
+
+        // 2. Sin sesión: cuenta de invitado. Se crea la primera vez que envía datos.
+        $usuario = User::firstOrCreate(
+            ['username' => $nombre],
+            ['email' => $nombre.'@'.User::DOMINIO_INVITADO, 'password' => Str::random(40), 'role' => 'player']
+        );
+        // Si el nombre es de una cuenta registrada (jugador con contraseña, admin o superadmin),
+        // sin sesión no se puede usar: hay que iniciar sesión.
+        // (is_active es null en una cuenta recién creada: la BD la crea activa)
+        if (! $usuario->esInvitado() || $usuario->is_active === false) {
+            return null;
+        }
+        return $usuario;
     }
 
     // Progreso del jugador en el juego: último nivel superado y mejor puntuación.

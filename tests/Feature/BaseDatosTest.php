@@ -19,10 +19,24 @@ class BaseDatosTest extends TestCase
         $this->seed(GameSeeder::class);
 
         $this->assertSame(4, Game::count());
-        $this->assertSame(['memory', 'eixample', 'timeline', 'metro'], Game::orderBy('order_no')->pluck('slug')->all());
+        $this->assertSame(['memory', 'tracat-cerda', 'timeline', 'metro'], Game::orderBy('order_no')->pluck('slug')->all());
         foreach (Game::all() as $juego) {
             $this->assertCount(3, $juego->levels);
         }
+    }
+
+    public function test_el_seeder_cambia_el_slug_eixample_sin_crear_otro_juego(): void
+    {
+        // Así estaba la BD de producción: el juego 2 sembrado como "eixample"
+        Game::create(['slug' => 'eixample', 'order_no' => 2, 'name_key' => 'games.eixample']);
+
+        $this->seed(GameSeeder::class);
+
+        $this->assertSame(4, Game::count());
+        $juego2 = Game::where('order_no', 2)->first();
+        $this->assertSame('tracat-cerda', $juego2->slug);
+        $this->assertSame('games.tracat-cerda.level_1', $juego2->levels()->where('level_no', 1)->value('name_key'));
+        $this->assertCount(3, $juego2->levels);
     }
 
     public function test_una_sesion_guarda_intentos_y_metricas(): void
