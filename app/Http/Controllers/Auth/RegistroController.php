@@ -25,7 +25,7 @@ class RegistroController extends Controller
         // Mismas reglas de usuario que usan los juegos al enviar métricas (alpha_dash, máximo 40)
         $datos = $request->validate([
             'username' => ['required', 'string', 'alpha_dash', 'max:40', 'unique:users,username'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email', 'not_regex:/@jugador\.local$/i'],
             'password' => ['required', 'string', 'min:8', 'max:255'],
         ]);
 

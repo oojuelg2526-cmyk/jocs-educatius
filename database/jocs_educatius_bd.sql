@@ -199,7 +199,7 @@ GO
 -- Jocs (ordre de desbloqueig 1 a 4)
 SET IDENTITY_INSERT [games] ON;
 INSERT INTO [games] ([id],[slug],[order_no],[name_key]) SELECT 1, N'memory', 1, N'games.memory' WHERE NOT EXISTS (SELECT 1 FROM [games] WHERE [id]=1);
-INSERT INTO [games] ([id],[slug],[order_no],[name_key]) SELECT 2, N'eixample', 2, N'games.eixample' WHERE NOT EXISTS (SELECT 1 FROM [games] WHERE [id]=2);
+INSERT INTO [games] ([id],[slug],[order_no],[name_key]) SELECT 2, N'tracat-cerda', 2, N'games.tracat-cerda' WHERE NOT EXISTS (SELECT 1 FROM [games] WHERE [id]=2);
 INSERT INTO [games] ([id],[slug],[order_no],[name_key]) SELECT 3, N'timeline', 3, N'games.timeline' WHERE NOT EXISTS (SELECT 1 FROM [games] WHERE [id]=3);
 INSERT INTO [games] ([id],[slug],[order_no],[name_key]) SELECT 4, N'metro', 4, N'games.metro' WHERE NOT EXISTS (SELECT 1 FROM [games] WHERE [id]=4);
 SET IDENTITY_INSERT [games] OFF;
@@ -210,9 +210,9 @@ SET IDENTITY_INSERT [levels] ON;
 INSERT INTO [levels] ([id],[game_id],[level_no],[name_key]) SELECT 1, 1, 1, N'games.memory.level_1' WHERE NOT EXISTS (SELECT 1 FROM [levels] WHERE [id]=1);
 INSERT INTO [levels] ([id],[game_id],[level_no],[name_key]) SELECT 2, 1, 2, N'games.memory.level_2' WHERE NOT EXISTS (SELECT 1 FROM [levels] WHERE [id]=2);
 INSERT INTO [levels] ([id],[game_id],[level_no],[name_key]) SELECT 3, 1, 3, N'games.memory.level_3' WHERE NOT EXISTS (SELECT 1 FROM [levels] WHERE [id]=3);
-INSERT INTO [levels] ([id],[game_id],[level_no],[name_key]) SELECT 4, 2, 1, N'games.eixample.level_1' WHERE NOT EXISTS (SELECT 1 FROM [levels] WHERE [id]=4);
-INSERT INTO [levels] ([id],[game_id],[level_no],[name_key]) SELECT 5, 2, 2, N'games.eixample.level_2' WHERE NOT EXISTS (SELECT 1 FROM [levels] WHERE [id]=5);
-INSERT INTO [levels] ([id],[game_id],[level_no],[name_key]) SELECT 6, 2, 3, N'games.eixample.level_3' WHERE NOT EXISTS (SELECT 1 FROM [levels] WHERE [id]=6);
+INSERT INTO [levels] ([id],[game_id],[level_no],[name_key]) SELECT 4, 2, 1, N'games.tracat-cerda.level_1' WHERE NOT EXISTS (SELECT 1 FROM [levels] WHERE [id]=4);
+INSERT INTO [levels] ([id],[game_id],[level_no],[name_key]) SELECT 5, 2, 2, N'games.tracat-cerda.level_2' WHERE NOT EXISTS (SELECT 1 FROM [levels] WHERE [id]=5);
+INSERT INTO [levels] ([id],[game_id],[level_no],[name_key]) SELECT 6, 2, 3, N'games.tracat-cerda.level_3' WHERE NOT EXISTS (SELECT 1 FROM [levels] WHERE [id]=6);
 INSERT INTO [levels] ([id],[game_id],[level_no],[name_key]) SELECT 7, 3, 1, N'games.timeline.level_1' WHERE NOT EXISTS (SELECT 1 FROM [levels] WHERE [id]=7);
 INSERT INTO [levels] ([id],[game_id],[level_no],[name_key]) SELECT 8, 3, 2, N'games.timeline.level_2' WHERE NOT EXISTS (SELECT 1 FROM [levels] WHERE [id]=8);
 INSERT INTO [levels] ([id],[game_id],[level_no],[name_key]) SELECT 9, 3, 3, N'games.timeline.level_3' WHERE NOT EXISTS (SELECT 1 FROM [levels] WHERE [id]=9);
@@ -288,7 +288,7 @@ INSERT INTO [level_attempts] ([session_id],[level_id],[level_time],[errors_made]
 INSERT INTO [level_attempts] ([session_id],[level_id],[level_time],[errors_made],[moves_count],[help_clicks],[score],[stars],[completed]) VALUES ('ED1BA5C8-C4FF-464E-9304-3FCA9543C6C3', 9, 61, 6, 54, 1, 290, 1, 1);
 GO
 
--- Metriques per sessio (Memory: intents; Eixample: puzles)
+-- Metriques per sessio (Memory: intents; joc 2: puzles)
 INSERT INTO [session_metrics] ([session_id],[metric_id],[value]) VALUES ('8306D03B-F38B-4FFC-80A4-DF5A51C9BC70', 1, 18.00);
 INSERT INTO [session_metrics] ([session_id],[metric_id],[value]) VALUES ('C6CD75E9-BB04-4A79-97A7-A3CC8C3D5F16', 2, 9.00);
 INSERT INTO [session_metrics] ([session_id],[metric_id],[value]) VALUES ('A51149BB-E060-4724-A411-4258751B4C83', 1, 25.00);

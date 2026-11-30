@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('games', function (Blueprint $table) {
             $table->id();
-            $table->string('slug')->unique(); // memory, eixample, timeline, metro
+            $table->string('slug')->unique(); // memory, tracat-cerda, timeline, metro
             $table->unsignedTinyInteger('order_no')->unique(); // 1 a 4: orden de desbloqueo
             $table->string('name_key'); // clave del archivo de idioma
         });

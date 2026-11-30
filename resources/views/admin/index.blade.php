@@ -128,6 +128,10 @@
                             <td>{{ $partida->level_reached }}</td>
                             <td class="numero">{{ number_format($partida->final_score, 0, ',', '.') }}</td>
                             <td>
+                                {{-- Las partidas de los administradores se ven, pero desde aquí solo se tocan las de jugadores --}}
+                                @if ($partida->user->role !== 'player')
+                                    <span class="nota" data-i18n="admin.partida_admin">Partida d’un administrador</span>
+                                @else
                                 <div class="acciones">
                                     <details class="desplegable" @if ($conErrores) open @endif>
                                         <summary class="boton boton-pequeno" data-i18n="boton.modificar">Modifica</summary>
@@ -153,6 +157,7 @@
                                         </form>
                                     </details>
                                 </div>
+                                @endif
                             </td>
                         </tr>
                     @endforeach

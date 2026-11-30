@@ -1,7 +1,8 @@
 // Clase básica para guardar la información de cada tarjeta (hito histórico)
 class HitoHistorico {
-    constructor(id, titulo, epoca, orden, pista) {
+    constructor(id, titulo, epoca, orden, pista, img) {
         this.id = id;
+        this.img = img;
         this.titulo = titulo;
         this.epoca = epoca;
         this.orden = orden;
@@ -34,7 +35,7 @@ class JuegoLineaTiempo {
         this.datosNivel = datosNivel;
         this.tiempoInicial = tiempo;
 
-        this.hitos = datosNivel.map(dato => new HitoHistorico(dato.id, dato.title, dato.label, dato.order, dato.hint));
+        this.hitos = datosNivel.map(dato => new HitoHistorico(dato.id, dato.title, dato.label, dato.order, dato.hint, dato.img));
         this.metricas = new MetricasPartida();
 
         this.nivelActual = nivelActual;
@@ -151,6 +152,11 @@ class JuegoLineaTiempo {
             // Creamos el div de la imagen
             const cardImg = document.createElement("div");
             cardImg.classList.add("card-img");
+            if (hito.img) {
+                cardImg.style.backgroundImage = `url("${hito.img}")`;
+                cardImg.style.backgroundSize = "cover";
+                cardImg.style.backgroundPosition = "center";
+            }
 
             // Creamos el span del título e insertamos el texto
             const cardTitle = document.createElement("span");

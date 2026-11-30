@@ -110,8 +110,11 @@ return [
             'charset' => env('DB_CHARSET', 'utf8'),
             'prefix' => '',
             'prefix_indexes' => true,
-            // 'encrypt' => env('DB_ENCRYPT', 'yes'),
-            // 'trust_server_certificate' => env('DB_TRUST_SERVER_CERTIFICATE', 'false'),
+            // En el VPS del centro el SQL Server usa un certificado autofirmado:
+            // con DB_TRUST_SERVER_CERTIFICATE=true en el .env se acepta igualmente.
+            // Solo lo usa el driver sqlsrv (en local, con pdo_dblib, no cambia nada).
+            'encrypt' => env('DB_ENCRYPT', 'yes'),
+            'trust_server_certificate' => env('DB_TRUST_SERVER_CERTIFICATE', 'false'),
         ],
 
     ],

@@ -148,3 +148,41 @@ test("enviar avisa en la consola si el servidor contesta con error", async () =>
   assert.equal(avisos.length, 1);
   assert.match(avisos[0], /422/);
 });
+
+test("enviar manda la cookie de sesión y el token CSRF de la cookie XSRF-TOKEN", async () => {
+  const llamadas = [];
+  const fetch = (url, opciones) => {
+    llamadas.push({ url, opciones });
+    return Promise.resolve({ ok: true, status: 201 });
+  };
+  const document = { cookie: "cerda_lang=ca; XSRF-TOKEN=eyJpdiI6%3D%3Dabc; laravel_session=x" };
+  const { Cerda } = cargar({}, {}, { fetch, document });
+  await Cerda.enviar({ game: "memory" });
+  assert.equal(llamadas[0].opciones.credentials, "same-origin");
+  assert.equal(llamadas[0].opciones.headers["X-XSRF-TOKEN"], "eyJpdiI6==abc");
+});
+
+test("sin cookie XSRF-TOKEN no se manda la cabecera", async () => {
+  const llamadas = [];
+  const fetch = (url, opciones) => {
+    llamadas.push({ url, opciones });
+    return Promise.resolve({ ok: true, status: 201 });
+  };
+  const { Cerda } = cargar({}, {}, { fetch, document: { cookie: "" } });
+  await Cerda.enviar({});
+  assert.equal("X-XSRF-TOKEN" in llamadas[0].opciones.headers, false);
+});
+
+test("si el token ha caducado (419), pide una página y reenvía una sola vez", async () => {
+  const llamadas = [];
+  const respuestas = [{ ok: false, status: 419 }, { ok: true, status: 200 }, { ok: true, status: 201 }];
+  const fetch = (url, opciones) => {
+    llamadas.push({ url, opciones });
+    return Promise.resolve(respuestas.shift());
+  };
+  const { Cerda, avisos } = cargar({}, {}, { fetch });
+  const resultado = await Cerda.enviar({ game: "metro" });
+  assert.deepEqual(llamadas.map((l) => l.url), ["/api/guardar-metricas", "/", "/api/guardar-metricas"]);
+  assert.equal(resultado.status, 201);
+  assert.equal(avisos.length, 0);
+});
