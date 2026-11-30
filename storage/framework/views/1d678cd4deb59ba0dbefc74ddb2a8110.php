@@ -1,6 +1,6 @@
 <?php $__env->startSection('titulo', 'Inici'); ?>
 <?php $__env->startSection('clave_titulo', 'titulo.inicio'); ?>
-<?php $__env->startSection('descripcion', 'Ildefons Cerdà ha perdut el plànol de Barcelona. Recupera’l amb quatre jocs sobre monuments, l’Eixample, la història i el metro de la ciutat.'); ?>
+<?php $__env->startSection('descripcion', 'Ildefons Cerdà ha perdut el plànol de Barcelona. Recupera’l amb quatre jocs sobre monuments, el traçat de carrers, la història i el metro de la ciutat.'); ?>
 
 <?php $__env->startSection('contenido'); ?>
     <section class="portada">
@@ -28,14 +28,16 @@
                     <span class="pieza-numero">2</span>
                     
                     <svg viewBox="0 0 200 100" preserveAspectRatio="none">
-                        <g fill="#a63d2a" stroke="#2b2a28" stroke-width="2">
+                        <g fill="#e8d9b4" stroke="#2b2a28" stroke-width="2">
                             <path d="M20 14h44l6 6v22l-6 6H20l-6-6V20z"/>
-                            <path d="M84 14h44l6 6v22l-6 6H84l-6-6V20z"/>
                             <path d="M148 14h34l6 6v22l-6 6h-34l-6-6V20z"/>
                             <path d="M20 56h44l6 6v22l-6 6H20l-6-6V62z"/>
                             <path d="M84 56h44l6 6v22l-6 6H84l-6-6V62z"/>
                             <path d="M148 56h34l6 6v22l-6 6h-34l-6-6V62z"/>
                         </g>
+                        <path d="M8 91V52H106V8H191" fill="none" stroke="#234d63" stroke-width="5" stroke-linejoin="round"/>
+                        <circle cx="8" cy="91" r="6" fill="#234d63"/>
+                        <circle cx="191" cy="8" r="6" fill="#a63d2a"/>
                     </svg>
                 </div>
                 <div class="pieza" data-pieza="3">
@@ -83,7 +85,7 @@
             <li class="tarjeta paso">
                 <span class="paso-numero" aria-hidden="true">2</span>
                 <h3 data-i18n="paso2.titulo">Juga i aprèn</h3>
-                <p data-i18n="paso2.texto">Quatre jocs sobre Barcelona: monuments, Eixample, història i metro. Tres nivells cadascun.</p>
+                <p data-i18n="paso2.texto">Quatre jocs sobre Barcelona: monuments, traçat de carrers, història i metro. Tres nivells cadascun.</p>
             </li>
             <li class="tarjeta paso">
                 <span class="paso-numero" aria-hidden="true">3</span>
