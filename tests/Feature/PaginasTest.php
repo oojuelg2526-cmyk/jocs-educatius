@@ -46,9 +46,10 @@ class PaginasTest extends TestCase
     {
         $respuesta = $this->get('/jocs')->assertOk();
 
-        foreach (['memory', 'Eixample', 'lineaDelTiempo', 'metro'] as $carpeta) {
+        foreach (['memory', 'tracat-cerda', 'lineaDelTiempo', 'metro'] as $carpeta) {
             $respuesta->assertSee(asset("juegos/$carpeta/index.html"), false);
         }
+        $respuesta->assertDontSee(asset('juegos/Eixample/index.html'), false);
         $respuesta->assertSeeInOrder(['Óscar Ojuel', 'Roger Durán', 'Raúl Hernández', 'Alex Campano']);
         // Sin progreso, solo el primero se puede abrir
         $respuesta->assertSee('Supera el joc anterior');

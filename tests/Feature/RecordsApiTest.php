@@ -48,6 +48,19 @@ class RecordsApiTest extends TestCase
             ->assertExactJson(['juego' => 'memory', 'periodo' => 'hoy', 'records' => []]);
     }
 
+    public function test_el_trazado_no_muestra_las_puntuaciones_del_eixample(): void
+    {
+        $jugador = User::factory()->create();
+        $this->partida($jugador, 900, '2026-11-25 10:00', 'eixample');
+
+        $this->getJson('/api/records?juego=tracat-cerda')
+            ->assertOk()
+            ->assertExactJson(['juego' => 'tracat-cerda', 'periodo' => 'hoy', 'records' => []]);
+        $this->getJson('/api/records?juego=eixample')
+            ->assertOk()
+            ->assertJsonPath('records.0.puntos', 900);
+    }
+
     public function test_devuelve_el_top_de_hoy_ordenado_y_sin_repetir_jugador(): void
     {
         $maria = User::factory()->create(['username' => 'MariaB']);
