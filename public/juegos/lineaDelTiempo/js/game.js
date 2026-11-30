@@ -382,32 +382,32 @@ class JuegoLineaTiempo {
 
 // Ajuste Nivel 1: 4 hitos históricos con amplia diferencia de siglos
 const DATOS_NIVEL_1 = [
-    { id: "m1", img: '/juegos/lineaDelTiempo/img/n1_barcino.jpg', title: "Barcino romana", label: "Época romana", order: 1, hint: "Fundada por el emperador Augusto." },
-    { id: "m2", img: '/juegos/lineaDelTiempo/img/n1_murallas.jpg', title: "Murallas medievales", label: "S. XI-XV", order: 2, hint: "Protegían la ciudad durante la expansión gótica." },
-    { id: "m3", img: '/juegos/lineaDelTiempo/img/n1_eixample.jpg', title: "El Eixample", label: "1860s", order: 3, hint: "Ildefons Cerdà ideó esta cuadrícula." },
-    { id: "m4", img: '/juegos/lineaDelTiempo/img/n1_jjoo.jpg', title: "JJOO", label: "1992", order: 4, hint: "Abrió definitivamente la ciudad al mar." }
+    { id: "m1", img: '../img/n1_barcino.jpg', title: "Barcino romana", label: "Época romana", order: 1, hint: "Fundada por el emperador Augusto." },
+    { id: "m2", img: '../img/n1_murallas.jpg', title: "Murallas medievales", label: "S. XI-XV", order: 2, hint: "Protegían la ciudad durante la expansión gótica." },
+    { id: "m3", img: '../img/n1_eixample.jpg', title: "El Eixample", label: "1860s", order: 3, hint: "Ildefons Cerdà ideó esta cuadrícula." },
+    { id: "m4", img: '../img/n1_jjoo.jpg', title: "JJOO", label: "1992", order: 4, hint: "Abrió definitivamente la ciudad al mar." }
 ];
 
 // Ajuste Nivel 2: 6 hitos con eventos de la Edad Media, Moderna y Contemporánea.
 const DATOS_NIVEL_2 = [
-    { id: "m1", img: '/juegos/lineaDelTiempo/img/n2_consell.jpg', title: "Consell de Cent", label: "S. XIII", order: 1, hint: "Institución de autogobierno municipal de Barcelona." },
-    { id: "m2", img: '/juegos/lineaDelTiempo/img/n2_generalitat.jpg', title: "Generalitat", label: "S. XIV", order: 2, hint: "Nace como diputación del General de Catalunya." },
-    { id: "m3", img: '/juegos/lineaDelTiempo/img/n2_1714.jpg', title: "Guerra de Sucesión", label: "1714", order: 3, hint: "Caída de Barcelona y Decreto de Nueva Planta." },
-    { id: "m4", img: '/juegos/lineaDelTiempo/img/n2_industria.jpg', title: "Revolución Industrial", label: "S. XIX", order: 4, hint: "Instalación de las primeras fábricas de vapor (Vapor Vell)." },
-    { id: "m5", img: '/juegos/lineaDelTiempo/img/n2_expoUniversal.jpg', title: "Exposición Universal", label: "1888", order: 5, hint: "Urbanización del parque de la Ciutadella." },
-    { id: "m6", img: '/juegos/lineaDelTiempo/img/n2_segundaRepublica.jpg', title: "Segunda República", label: "1931", order: 6, hint: "Proclamación de la República desde el balcón de la Generalitat." }
+    { id: "m1", img: '../img/n2_consell.jpg', title: "Consell de Cent", label: "S. XIII", order: 1, hint: "Institución de autogobierno municipal de Barcelona." },
+    { id: "m2", img: '../img/n2_generalitat.jpg', title: "Generalitat", label: "S. XIV", order: 2, hint: "Nace como diputación del General de Catalunya." },
+    { id: "m3", img: '../img/n2_1714.jpg', title: "Guerra de Sucesión", label: "1714", order: 3, hint: "Caída de Barcelona y Decreto de Nueva Planta." },
+    { id: "m4", img: '../img/n2_industria.jpg', title: "Revolución Industrial", label: "S. XIX", order: 4, hint: "Instalación de las primeras fábricas de vapor (Vapor Vell)." },
+    { id: "m5", img: '../img/n2_expoUniversal.jpg', title: "Exposición Universal", label: "1888", order: 5, hint: "Urbanización del parque de la Ciutadella." },
+    { id: "m6", img: '../img/n2_segundaRepublica.jpg', title: "Segunda República", label: "1931", order: 6, hint: "Proclamación de la República desde el balcón de la Generalitat." }
 ];
 
 // Ajuste Nivel 3: 8 hitos históricos con fechas más cercanas entre sí. Tiempo reducido y mayor exigencia de precisión.
 const DATOS_NIVEL_3 = [
-    { id: "m1", img: '/juegos/lineaDelTiempo/img/n3_semanaTragica.png', title: "Semana Trágica", label: "1909", order: 1, hint: "Revuelta popular antimilitarista." },
-    { id: "m2", img: '/juegos/lineaDelTiempo/img/n3_mancomunidad.png', title: "Mancomunidad", label: "1914", order: 2, hint: "Agrupación de las 4 diputaciones." },
-    { id: "m3", img: '/juegos/lineaDelTiempo/img/n3_exposicionInternacional.png', title: "Exposición Internacional", label: "1929", order: 3, hint: "Urbanización de la montaña de Montjuïc." },
-    { id: "m4", img: '/juegos/lineaDelTiempo/img/n3_inicioGuerraCivil.png', title: "Inicio Guerra Civil", label: "1936", order: 4, hint: "Fracaso del golpe de estado en la ciudad." },
-    { id: "m5", img: '/juegos/lineaDelTiempo/img/n3_bombardeosAereos.png', title: "Bombardeos aéreos", label: "1938", order: 5, hint: "Ataques sistemáticos sobre la población civil." },
-    { id: "m6", img: '/juegos/lineaDelTiempo/img/n3_caidaDeBarcelona.png', title: "Caída de Barcelona", label: "1939", order: 6, hint: "Entrada de las tropas franquistas." },
-    { id: "m7", img: '/juegos/lineaDelTiempo/img/n3_huelgaDeTranvias.png', title: "Huelga de Tranvías", label: "1951", order: 7, hint: "Boicot ciudadano por la subida del billete." },
-    { id: "m8", img: '/juegos/lineaDelTiempo/img/n3_asambleaDeCatalunya.png', title: "Asamblea de Catalunya", label: "1971", order: 8, hint: "Plataforma unitaria antifranquista." }
+    { id: "m1", img: '../img/n3_semanaTragica.png', title: "Semana Trágica", label: "1909", order: 1, hint: "Revuelta popular antimilitarista." },
+    { id: "m2", img: '../img/n3_mancomunidad.png', title: "Mancomunidad", label: "1914", order: 2, hint: "Agrupación de las 4 diputaciones." },
+    { id: "m3", img: '../img/n3_exposicionInternacional.png', title: "Exposición Internacional", label: "1929", order: 3, hint: "Urbanización de la montaña de Montjuïc." },
+    { id: "m4", img: '../img/n3_inicioGuerraCivil.png', title: "Inicio Guerra Civil", label: "1936", order: 4, hint: "Fracaso del golpe de estado en la ciudad." },
+    { id: "m5", img: '../img/n3_bombardeosAereos.png', title: "Bombardeos aéreos", label: "1938", order: 5, hint: "Ataques sistemáticos sobre la población civil." },
+    { id: "m6", img: '../img/n3_caidaDeBarcelona.png', title: "Caída de Barcelona", label: "1939", order: 6, hint: "Entrada de las tropas franquistas." },
+    { id: "m7", img: '../img/n3_huelgaDeTranvias.png', title: "Huelga de Tranvías", label: "1951", order: 7, hint: "Boicot ciudadano por la subida del billete." },
+    { id: "m8", img: '../img/n3_asambleaDeCatalunya.png', title: "Asamblea de Catalunya", label: "1971", order: 8, hint: "Plataforma unitaria antifranquista." }
 ];
 
 document.addEventListener("DOMContentLoaded", () => {
