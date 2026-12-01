@@ -29,9 +29,7 @@ class MetricasPartida {
 
 // Clase principal que maneja toda la lógica del juego
 class JuegoLineaTiempo {
-    // Añadimos 'tiempo' y 'nivelActual' como parámetros
     constructor(datosNivel, tiempo, nivelActual) {
-        // Guardamos los datos originales del nivel para poder reiniciarlo si falla
         this.datosNivel = datosNivel;
         this.tiempoInicial = tiempo;
 
@@ -39,6 +37,8 @@ class JuegoLineaTiempo {
         this.metricas = new MetricasPartida();
 
         this.nivelActual = nivelActual;
+        this.cartaSeleccionadaTeclado = null; // Estado para movimiento accesible por teclado
+        this.pausado = false;
 
         // Actualizamos dinámicamente los textos del nivel en la interfaz
         const headerLevel = document.getElementById("header-level");
@@ -47,7 +47,7 @@ class JuegoLineaTiempo {
         if (panelLevel) panelLevel.textContent = `NIVEL ${this.nivelActual} de 3`;
 
         // Reiniciamos marcadores visuales al iniciar nivel
-        this.tiempoRestante = tiempo; // Asignación dinámica del tiempo
+        this.tiempoRestante = tiempo;
         this.puntos = 850;
         this.movimientos = 0;
         this.temporizador = null;
@@ -55,7 +55,10 @@ class JuegoLineaTiempo {
         document.getElementById("moves-display").innerText = "0";
         document.getElementById("points-display").innerText = this.puntos;
 
-        // Limpiar event listeners previos clonando el botón para evitar que se acumulen clics de niveles anteriores
+        // Configurar regiones vivas (ARIA Live) para lectores de pantalla
+        this.configurarAccesibilidadUI();
+
+        // Limpiar event listeners previos clonando el botón
         const oldBtn = document.getElementById("btn-verify");
         const newBtn = oldBtn.cloneNode(true);
         oldBtn.parentNode.replaceChild(newBtn, oldBtn);
@@ -65,43 +68,88 @@ class JuegoLineaTiempo {
             this.comprobarOrden();
         });
 
+        // Soporte opcional de pausa accesible (botón #btn-pause si existe o tecla 'P')
+        this.configurarPausaAccesible();
+
         this.prepararTablero();
         this.iniciarReloj();
+    }
+
+    // =========================================================
+    // Configuración inicial de atributos ARIA en elementos estáticos
+    // =========================================================
+    configurarAccesibilidadUI() {
+        const hintText = document.getElementById("hint-text");
+        if (hintText) {
+            hintText.setAttribute("role", "status");
+            hintText.setAttribute("aria-live", "polite");
+            hintText.setAttribute("aria-atomic", "true");
+        }
+
+        const endMessage = document.getElementById("end-message");
+        if (endMessage) {
+            endMessage.setAttribute("aria-live", "assertive");
+        }
+
+        const timeDisplay = document.getElementById("time-display");
+        if (timeDisplay) {
+            // Evitamos que el lector de pantalla lea cada segundo, solo cuando sea relevante
+            timeDisplay.setAttribute("aria-live", "off");
+            timeDisplay.setAttribute("aria-label", "Tiempo restante");
+        }
+    }
+
+    configurarPausaAccesible() {
+        const btnPause = document.getElementById("btn-pause");
+        if (btnPause) {
+            const newPause = btnPause.cloneNode(true);
+            btnPause.parentNode.replaceChild(newPause, btnPause);
+            newPause.setAttribute("aria-pressed", "false");
+            newPause.addEventListener("click", () => this.alternarPausa(newPause));
+        }
+
+        // Permitir cancelar selección con Escape
+        document.onkeydown = (e) => {
+            if (e.key === "Escape" && this.cartaSeleccionadaTeclado) {
+                this.deseleccionarCartaTeclado(true);
+            }
+        };
+    }
+
+    alternarPausa(btnPause = null) {
+        this.pausado = !this.pausado;
+        if (btnPause) {
+            btnPause.setAttribute("aria-pressed", String(this.pausado));
+            btnPause.textContent = this.pausado ? "Reanudar" : "Pausar";
+        }
+        document.getElementById("hint-text").textContent = this.pausado
+            ? "Juego en pausa. Pulsa reanudar para continuar."
+            : "Juego reanudado.";
     }
 
     // =========================================================
     // Persistencia de métricas adaptadas a las exigencias de BD
     // =========================================================
     async guardarMetricasBD() {
-        // Usuario y sesión comunes a los cuatro juegos (los da /js/sesion.js)
         const username = Cerda.usuario();
         const sessionId = Cerda.sesionActual("timeline");
 
-        // Duración total de la sesión: desde que se abrió el juego en esta pestaña
         const sessionStartTime = Cerda.inicioSesion("timeline");
         const sessionLength = Math.floor((Date.now() - new Date(sessionStartTime).getTime()) / 1000);
 
-        // Objeto JSON con las claves EXACTAS indicadas en los requerimientos
         const datosBD = {
-            // Identificador del juego
             game: "timeline",
-            // Métricas generales de sesión
             username: username,
             session_id: sessionId,
-            date_time: new Date().toISOString(), // Fecha y hora actuales de la finalización
+            date_time: new Date().toISOString(),
             session_length: sessionLength,
-
-            // Métricas propias de este juego/nivel
             errors_made: this.metricas.errores,
             level_time: this.metricas.calcularTiempoTotal(),
             hints_used: this.metricas.pistasUsadas,
             final_score: this.metricas.puntuacionFinal || this.puntos,
-
-            // Dato extra recomendado para saber a qué nivel corresponden las métricas
             nivel_jugado: this.nivelActual
         };
 
-        // Cerda.enviar hace el fetch a '/api/guardar-metricas' y, si falla, solo avisa en la consola
         const respuesta = await Cerda.enviar(datosBD);
         if (respuesta !== null && respuesta.ok) {
             console.log("Métricas enviadas correctamente al servidor:", datosBD);
@@ -109,19 +157,26 @@ class JuegoLineaTiempo {
     }
 
     // =========================================================
-    // RA6: Manipulación del DOM (crear elementos, leer atributos)
+    // RA6: Manipulación del DOM accesible (Drag & Drop + Teclado)
     // =========================================================
     prepararTablero() {
         const timeline = document.getElementById("timeline");
         const mazo = document.getElementById("cards-deck");
 
+        this.cartaSeleccionadaTeclado = null;
+
         // Limpiamos el tablero antes de generar los elementos
         timeline.innerText = '';
         mazo.innerText = '';
 
-        // Clonamos los arrays para no modificar el original al ordenar
+        // Roles semánticos para los contenedores
+        timeline.setAttribute("role", "region");
+        timeline.setAttribute("aria-label", "Línea del tiempo: ordena los hitos del más antiguo al más reciente");
+        mazo.setAttribute("role", "region");
+        mazo.setAttribute("aria-label", "Mazo de tarjetas históricas disponibles");
+        mazo.tabIndex = 0;
+
         const hitosOrdenados = [...this.hitos].sort((a, b) => a.orden - b.orden);
-        // RA3: Math.random para desordenar las cartas en el mazo
         const hitosDesordenados = [...this.hitos].sort(() => Math.random() - 0.5);
 
         // 1. Crear los huecos (zonas de destino) en la regla del tiempo
@@ -130,46 +185,170 @@ class JuegoLineaTiempo {
             hueco.classList.add("drop-zone");
             hueco.dataset.esperado = hito.orden;
             hueco.dataset.label = hito.epoca;
-            // Muestra "1º más antiguo", "2º", etc., sin desvelar la fecha exacta antes de tiempo
-            hueco.dataset.posicion = index === 0 ? "1º (Más antiguo)" : `${index + 1}º`;
+            const posicionTexto = index === 0 ? "1º (Más antiguo)" : `${index + 1}º`;
+            hueco.dataset.posicion = posicionTexto;
+
+            // Accesibilidad en los huecos
+            hueco.tabIndex = 0;
+            hueco.setAttribute("role", "button");
+            hueco.setAttribute("aria-label", `Posición ${posicionTexto}: vacía. Pulsa Enter para colocar la tarjeta seleccionada.`);
 
             this.asignarEventosDrop(hueco);
+            this.asignarEventosTecladoZona(hueco);
             timeline.appendChild(hueco);
         });
 
-        // El mazo inicial también acepta cartas por si el usuario devuelve una
+        // El mazo inicial también acepta cartas por ratón y teclado
         this.asignarEventosDrop(mazo);
+        this.asignarEventosTecladoZona(mazo);
 
-        // 2. Crear las tarjetas arrastrables sin usar innerHTML
+        // 2. Crear las tarjetas arrastrables y enfocables
         hitosDesordenados.forEach(hito => {
-            const carta = document.createElement("div"); // RA6
+            const carta = document.createElement("div");
             carta.classList.add("history-card");
-            carta.draggable = true; // RA6: Atributo nativo de HTML5 para habilitar Drag & Drop
+            carta.draggable = true;
             carta.id = hito.id;
             carta.dataset.orden = hito.orden;
             carta.dataset.pista = hito.pista;
+            carta.dataset.titulo = hito.titulo;
 
-            // Creamos el div de la imagen
+            // Atributos de accesibilidad
+            carta.tabIndex = 0;
+            carta.setAttribute("role", "button");
+            carta.setAttribute("aria-pressed", "false");
+            carta.setAttribute("aria-label", `Tarjeta: ${hito.titulo}. Pulsa Enter o Espacio para seleccionar y ver pista.`);
+
+            // Creamos el div de la imagen con rol semántico
             const cardImg = document.createElement("div");
             cardImg.classList.add("card-img");
             if (hito.img) {
                 cardImg.style.backgroundImage = `url("${hito.img}")`;
                 cardImg.style.backgroundSize = "cover";
                 cardImg.style.backgroundPosition = "center";
+                cardImg.setAttribute("role", "img");
+                cardImg.setAttribute("aria-label", `Ilustración histórica de ${hito.titulo}`);
             }
 
-            // Creamos el span del título e insertamos el texto
+            // Creamos el span del título
             const cardTitle = document.createElement("span");
             cardTitle.classList.add("card-title");
             cardTitle.textContent = hito.titulo;
 
-            // Añadimos los elementos como hijos de la carta
             carta.appendChild(cardImg);
             carta.appendChild(cardTitle);
 
-            this.asignarEventosDrag(carta); // RA5
-            mazo.appendChild(carta); // RA6
+            this.asignarEventosDrag(carta);
+            this.asignarEventosTecladoCarta(carta);
+            mazo.appendChild(carta);
         });
+    }
+
+    // =========================================================
+    // Helper centralizado para mover una carta (Ratón o Teclado)
+    // =========================================================
+    moverCartaADestino(carta, destino) {
+        if (!carta || !destino) return false;
+
+        // Controlar que no haya ya una carta en ese hueco de la línea del tiempo
+        if (destino.id !== "cards-deck" && destino.querySelector(".history-card")) {
+            document.getElementById("hint-text").textContent = "Este hueco ya está ocupado. Elige otro o devuelve la tarjeta al mazo.";
+            return false;
+        }
+
+        const origen = carta.parentElement;
+        destino.appendChild(carta);
+
+        // Limpiar estados visuales previos de validación si los hubiera
+        carta.style.borderColor = "";
+        carta.removeAttribute("aria-invalid");
+
+        // Actualizar etiquetas ARIA del hueco origen y destino
+        this.actualizarEstadoAccesibleHuecos(origen);
+        this.actualizarEstadoAccesibleHuecos(destino);
+
+        // Actualizar contadores visuales
+        this.movimientos++;
+        document.getElementById("moves-display").innerText = this.movimientos;
+        this.actualizarPuntos(-5);
+
+        return true;
+    }
+
+    actualizarEstadoAccesibleHuecos(zona) {
+        if (!zona || zona.id === "cards-deck") return;
+        const cartaActual = zona.querySelector(".history-card");
+        const pos = zona.dataset.posicion;
+
+        if (cartaActual) {
+            zona.setAttribute("aria-label", `Posición ${pos}: ocupada por ${cartaActual.dataset.titulo}.`);
+        } else {
+            zona.setAttribute("aria-label", `Posición ${pos}: vacía. Pulsa Enter para colocar una tarjeta.`);
+        }
+    }
+
+    // =========================================================
+    // Alternativa Accesible por Teclado (WCAG 2.1.1)
+    // =========================================================
+    asignarEventosTecladoCarta(carta) {
+        carta.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                e.stopPropagation();
+
+                // Si pulsamos sobre la misma carta ya seleccionada, la deseleccionamos
+                if (this.cartaSeleccionadaTeclado === carta) {
+                    this.deseleccionarCartaTeclado(true);
+                    return;
+                }
+
+                // Deseleccionar cualquier otra carta previa
+                if (this.cartaSeleccionadaTeclado) {
+                    this.deseleccionarCartaTeclado(false);
+                }
+
+                // Seleccionar la nueva carta
+                this.cartaSeleccionadaTeclado = carta;
+                carta.classList.add("dragging", "selected-card");
+                carta.setAttribute("aria-pressed", "true");
+
+                // Mostrar la pista y contabilizar uso (idéntico al dragstart)
+                this.metricas.pistasUsadas++;
+                document.getElementById("hint-text").textContent =
+                    `Seleccionada: ${carta.dataset.titulo}. Pista: ${carta.dataset.pista} — Usa Tab para ir a una posición de la línea del tiempo y pulsa Enter.`;
+            }
+        });
+    }
+
+    asignarEventosTecladoZona(zona) {
+        zona.addEventListener("keydown", (e) => {
+            if ((e.key === "Enter" || e.key === " ") && this.cartaSeleccionadaTeclado) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                const carta = this.cartaSeleccionadaTeclado;
+                const exito = this.moverCartaADestino(carta, zona);
+
+                if (exito) {
+                    const nombreDestino = zona.id === "cards-deck"
+                        ? "el mazo inicial"
+                        : `la posición ${zona.dataset.posicion}`;
+                    document.getElementById("hint-text").textContent =
+                        `${carta.dataset.titulo} colocada en ${nombreDestino}.`;
+                    this.deseleccionarCartaTeclado(false);
+                    carta.focus(); // Devolvemos el foco a la carta movida para no perder la orientación
+                }
+            }
+        });
+    }
+
+    deseleccionarCartaTeclado(anunciar = false) {
+        if (!this.cartaSeleccionadaTeclado) return;
+        this.cartaSeleccionadaTeclado.classList.remove("dragging", "selected-card");
+        this.cartaSeleccionadaTeclado.setAttribute("aria-pressed", "false");
+        if (anunciar) {
+            document.getElementById("hint-text").textContent = "Selección cancelada.";
+        }
+        this.cartaSeleccionadaTeclado = null;
     }
 
     // =========================================================
@@ -177,13 +356,14 @@ class JuegoLineaTiempo {
     // =========================================================
     asignarEventosDrag(carta) {
         carta.addEventListener("dragstart", (e) => {
+            if (this.cartaSeleccionadaTeclado) {
+                this.deseleccionarCartaTeclado(false);
+            }
             e.dataTransfer.setData("text/plain", e.target.id);
             e.dataTransfer.effectAllowed = "move";
 
-            // Truco con setTimeout para que la imagen fantasma que genera el navegador se vea opaca
             setTimeout(() => { e.target.classList.add("dragging"); }, 0);
 
-            // Mostrar la pista en el panel lateral al tocar la carta
             document.getElementById("hint-text").innerText = e.target.dataset.pista;
             this.metricas.pistasUsadas++;
         });
@@ -196,7 +376,6 @@ class JuegoLineaTiempo {
     asignarEventosDrop(zona) {
         zona.addEventListener("dragenter", (e) => {
             e.preventDefault();
-            // RA6: Buscar si el elemento cercano es un contenedor válido
             const destino = e.target.closest('.drop-zone, #cards-deck');
             if (destino) {
                 destino.classList.add("drag-over");
@@ -204,7 +383,7 @@ class JuegoLineaTiempo {
         });
 
         zona.addEventListener("dragover", (e) => {
-            e.preventDefault(); // RA5: Muy importante prevenir el default para que se dispare el evento Drop
+            e.preventDefault();
             e.dataTransfer.dropEffect = "move";
         });
 
@@ -222,23 +401,10 @@ class JuegoLineaTiempo {
 
             destino.classList.remove("drag-over");
 
-            // Controlar que no haya ya una carta en ese hueco de la línea del tiempo
-            if (destino.id !== "cards-deck" && destino.querySelector(".history-card")) {
-                return;
-            }
-
-            // Recuperamos el ID de la carta que estamos arrastrando
             const idCarta = e.dataTransfer.getData("text/plain");
             const cartaArrastrada = document.getElementById(idCarta);
 
-            if (cartaArrastrada) {
-                destino.appendChild(cartaArrastrada); // RA6: Movemos el elemento en el árbol del DOM
-
-                // Actualizamos contadores visuales
-                this.movimientos++;
-                document.getElementById("moves-display").innerText = this.movimientos;
-                this.actualizarPuntos(-5); // Restamos 5 puntos como pequeña penalización por movimiento
-            }
+            this.moverCartaADestino(cartaArrastrada, destino);
         });
     }
 
@@ -246,19 +412,25 @@ class JuegoLineaTiempo {
     // RA2, RA3: Sentencias simples y uso de objetos predefinidos
     // =========================================================
     actualizarPuntos(cambio) {
-        // RA3: Uso del objeto predefinido Math para que los puntos nunca sean negativos
         this.puntos = Math.max(0, this.puntos + cambio);
         document.getElementById("points-display").innerText = this.puntos;
     }
 
     iniciarReloj() {
         this.temporizador = setInterval(() => {
+            if (this.pausado) return;
+
             this.tiempoRestante--;
 
-            // RA3: Uso de String y padStart para que siempre salgan dos dígitos en el reloj (ej: 09)
             const minutos = String(Math.floor(this.tiempoRestante / 60)).padStart(2, '0');
             const segundos = String(this.tiempoRestante % 60).padStart(2, '0');
-            document.getElementById("time-display").innerText = `${minutos}:${segundos}`;
+            const timeEl = document.getElementById("time-display");
+            timeEl.innerText = `${minutos}:${segundos}`;
+
+            // Avisos accesibles en momentos críticos (30s y 10s) sin saturar el lector
+            if (this.tiempoRestante === 30 || this.tiempoRestante === 10) {
+                document.getElementById("hint-text").textContent = `Atención: quedan ${this.tiempoRestante} segundos.`;
+            }
 
             if (this.tiempoRestante <= 0) {
                 clearInterval(this.temporizador);
@@ -268,27 +440,30 @@ class JuegoLineaTiempo {
     }
 
     comprobarOrden() {
-        // RA6: querySelectorAll para buscar todos los huecos de la línea del tiempo
+        this.deseleccionarCartaTeclado(false);
+
         const huecos = document.querySelectorAll("#timeline .drop-zone");
         let cartasCorrectas = 0;
         let hayErrores = false;
 
-        // RA3: Iterar la estructura de datos
         huecos.forEach(hueco => {
             const carta = hueco.querySelector(".history-card");
             if (carta) {
-                // Comparamos el dataset de la carta con el dataset del hueco
                 if (carta.dataset.orden === hueco.dataset.esperado) {
                     cartasCorrectas++;
                     carta.style.borderColor = "var(--green)";
+                    carta.setAttribute("aria-invalid", "false");
+                    carta.setAttribute("aria-label", `Tarjeta: ${carta.dataset.titulo}. Posición correcta.`);
                 } else {
                     carta.classList.add("error-shake");
                     carta.style.borderColor = "var(--red)";
+                    carta.setAttribute("aria-invalid", "true");
+                    carta.setAttribute("aria-label", `Tarjeta: ${carta.dataset.titulo}. Posición incorrecta.`);
                     setTimeout(() => carta.classList.remove("error-shake"), 400);
                     hayErrores = true;
                 }
             } else {
-                hayErrores = true; // Falta alguna carta por colocar
+                hayErrores = true;
             }
         });
 
@@ -297,31 +472,27 @@ class JuegoLineaTiempo {
             this.terminarJuego(true);
         } else if (hayErrores) {
             this.metricas.errores++;
-            this.actualizarPuntos(-50); // Penalización severa por fallar el intento de validación
+            this.actualizarPuntos(-50);
 
-            // 1. Paramos el tiempo
             clearInterval(this.temporizador);
 
-            // 2. Comprobamos si ya ha llegado a 3 errores
             if (this.metricas.errores >= 3) {
-                //Iniciamos el Nivel 1: 4 hitos, tiempo 4 minutos (240 segundos)
                 new JuegoLineaTiempo(DATOS_NIVEL_1, 240, 1);
                 document.getElementById("hint-text").textContent =
                     "Has llegado a 3 errores. Vuelves a empezar en el nivel 1.";
             } else {
                 document.getElementById("hint-text").textContent =
-                    `Vuelve a intentarlo. Llevas ${this.metricas.errores} de 3 errores permitidos.`;
+                    `Orden incorrecto (${cartasCorrectas} de ${this.hitos.length} aciertos). Llevas ${this.metricas.errores} de 3 errores permitidos. El tablero se reiniciará en 5 segundos.`;
 
-                // Deshabilitamos el botón mientras pasan los 5 segundos para evitar clics múltiples
                 const btnVerify = document.getElementById("btn-verify");
                 btnVerify.disabled = true;
 
-                // 4. Pasados 5 segundos, reiniciamos el nivel actual
                 setTimeout(() => {
                     btnVerify.disabled = false;
-                    this.tiempoRestante = this.tiempoInicial; // Restauramos el tiempo del nivel
-                    this.prepararTablero(); // Devolvemos las cartas al mazo desordenadas
-                    this.iniciarReloj(); // Volvemos a poner el reloj en marcha
+                    this.tiempoRestante = this.tiempoInicial;
+                    this.prepararTablero();
+                    this.iniciarReloj();
+                    document.getElementById("hint-text").textContent = "Tablero reiniciado. Puedes volver a intentarlo.";
                 }, 5000);
             }
         }
@@ -336,12 +507,17 @@ class JuegoLineaTiempo {
         const pantallaFinal = document.getElementById("end-screen");
         const enlaceMetro = document.getElementById("ir-metro");
         const botonReintentar = document.getElementById("reintentar-timeline");
+
         document.getElementById("btn-verify").disabled = true;
         enlaceMetro.hidden = true;
         botonReintentar.hidden = victoria;
 
+        // Atributos de diálogo accesible para la pantalla final
+        pantallaFinal.setAttribute("role", "dialog");
+        pantallaFinal.setAttribute("aria-modal", "true");
+        pantallaFinal.setAttribute("aria-labelledby", "end-title");
+
         if (victoria) {
-            // Guardamos las métricas al superar el nivel con éxito
             this.guardarMetricasBD();
 
             tituloFinal.textContent = `¡Nivel ${this.nivelActual} Completado!`;
@@ -350,18 +526,15 @@ class JuegoLineaTiempo {
 
             pantallaFinal.removeAttribute("hidden");
 
-            // Lógica de transición de niveles
             if (this.nivelActual === 1) {
                 setTimeout(() => {
                     pantallaFinal.setAttribute("hidden", true);
-                    // Iniciamos Nivel 2: 6 hitos, tiempo 3 minutos (180 segundos)
                     new JuegoLineaTiempo(DATOS_NIVEL_2, 180, 2);
                 }, 3000);
             }
             else if (this.nivelActual === 2) {
                 setTimeout(() => {
                     pantallaFinal.setAttribute("hidden", true);
-                    // Iniciamos Nivel 3: 8 hitos, tiempo 2 minutos (120 segundos)
                     new JuegoLineaTiempo(DATOS_NIVEL_3, 120, 3);
                 }, 3000);
             }
@@ -386,7 +559,6 @@ class JuegoLineaTiempo {
 // RA1, RA2: Inicio del script cliente y Datos
 // =========================================================
 
-// Ajuste Nivel 1: 4 hitos históricos con amplia diferencia de siglos
 const DATOS_NIVEL_1 = [
     { id: "m1", img: '../img/n1_barcino.jpg', title: "Barcino romana", label: "Época romana", order: 1, hint: "Fundada por el emperador Augusto." },
     { id: "m2", img: '../img/n1_murallas.jpg', title: "Murallas medievales", label: "S. XI-XV", order: 2, hint: "Protegían la ciudad durante la expansión gótica." },
@@ -394,7 +566,6 @@ const DATOS_NIVEL_1 = [
     { id: "m4", img: '../img/n1_jjoo.jpg', title: "JJOO", label: "1992", order: 4, hint: "Abrió definitivamente la ciudad al mar." }
 ];
 
-// Ajuste Nivel 2: 6 hitos con eventos de la Edad Media, Moderna y Contemporánea.
 const DATOS_NIVEL_2 = [
     { id: "m1", img: '../img/n2_consell.jpg', title: "Consell de Cent", label: "S. XIII", order: 1, hint: "Institución de autogobierno municipal de Barcelona." },
     { id: "m2", img: '../img/n2_generalitat.jpg', title: "Generalitat", label: "S. XIV", order: 2, hint: "Nace como diputación del General de Catalunya." },
@@ -404,7 +575,6 @@ const DATOS_NIVEL_2 = [
     { id: "m6", img: '../img/n2_segundaRepublica.jpg', title: "Segunda República", label: "1931", order: 6, hint: "Proclamación de la República desde el balcón de la Generalitat." }
 ];
 
-// Ajuste Nivel 3: 8 hitos históricos con fechas más cercanas entre sí. Tiempo reducido y mayor exigencia de precisión.
 const DATOS_NIVEL_3 = [
     { id: "m1", img: '../img/n3_semanaTragica.png', title: "Semana Trágica", label: "1909", order: 1, hint: "Revuelta popular antimilitarista." },
     { id: "m2", img: '../img/n3_mancomunidad.png', title: "Mancomunidad", label: "1914", order: 2, hint: "Agrupación de las 4 diputaciones." },
@@ -439,6 +609,8 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     const idiomaGuardado = localStorage.getItem("cerda_lang");
     const idioma = Object.hasOwn(textos, idiomaGuardado) ? idiomaGuardado : "ca";
+    document.documentElement.lang = idioma;
+
     for (const elemento of document.querySelectorAll("[data-progresion]")) {
         elemento.textContent = textos[idioma][elemento.dataset.progresion];
         elemento.lang = idioma;
