@@ -47,13 +47,13 @@ class JuegoLineaTiempo {
         if (panelLevel) panelLevel.textContent = `NIVEL ${this.nivelActual} de 3`;
 
         // Reiniciamos marcadores visuales al iniciar nivel
-        document.getElementById("moves-display").innerText = "0";
-        document.getElementById("points-display").innerText = this.puntos;
-
         this.tiempoRestante = tiempo; // Asignación dinámica del tiempo
         this.puntos = 850;
         this.movimientos = 0;
         this.temporizador = null;
+
+        document.getElementById("moves-display").innerText = "0";
+        document.getElementById("points-display").innerText = this.puntos;
 
         // Limpiar event listeners previos clonando el botón para evitar que se acumulen clics de niveles anteriores
         const oldBtn = document.getElementById("btn-verify");

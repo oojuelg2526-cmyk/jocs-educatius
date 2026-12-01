@@ -174,6 +174,26 @@ class MetricasSesionTest extends TestCase
             ->assertSee(route('admin.puntuaciones.borrar', GameSession::first()), false);
     }
 
+    public function test_el_segundo_nivel_de_la_misma_sesion_tambien_se_guarda(): void
+    {
+        $maria = User::factory()->create(['username' => 'maria']);
+        $datos = $this->datos(['username' => 'maria']);
+
+        $this->actingAs($maria)->postJson('/api/guardar-metricas', $datos)->assertCreated();
+        $this->actingAs($maria)->postJson('/api/guardar-metricas', ['level' => 2] + $datos)->assertCreated();
+
+        $this->assertSame(2, GameSession::find($datos['session_id'])->attempts()->count());
+    }
+
+    public function test_los_ids_de_la_sesion_son_numeros_aunque_la_bd_los_devuelva_como_texto(): void
+    {
+        // SQL Server devuelve "2" en vez de 2
+        $sesion = (new GameSession)->setRawAttributes(['user_id' => '2', 'game_id' => '1']);
+
+        $this->assertSame(2, $sesion->user_id);
+        $this->assertSame(1, $sesion->game_id);
+    }
+
     public function test_la_ruta_lleva_la_sesion_web(): void
     {
         $ruta = app('router')->getRoutes()->match(request()->create('/api/guardar-metricas', 'POST'));
