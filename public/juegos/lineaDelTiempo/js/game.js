@@ -16,6 +16,7 @@ class MetricasPartida {
         this.errores = 0;
         this.pistasUsadas = 0;
         this.puntuacionFinal = 0;
+        this.pistasVistasIds = new Set(); // Evita contar la misma pista varias veces
         // RA3: Uso del objeto predefinido Date para registrar el inicio
         this.fechaInicio = new Date();
     }
@@ -93,7 +94,6 @@ class JuegoLineaTiempo {
 
         const timeDisplay = document.getElementById("time-display");
         if (timeDisplay) {
-            // Evitamos que el lector de pantalla lea cada segundo, solo cuando sea relevante
             timeDisplay.setAttribute("aria-live", "off");
             timeDisplay.setAttribute("aria-label", "Tiempo restante");
         }
@@ -244,34 +244,49 @@ class JuegoLineaTiempo {
     }
 
     // =========================================================
-    // Helper centralizado para mover una carta (Ratón o Teclado)
+    // Helper centralizado para mover o intercambiar una carta
     // =========================================================
     moverCartaADestino(carta, destino) {
         if (!carta || !destino) return false;
 
-        // Controlar que no haya ya una carta en ese hueco de la línea del tiempo
-        if (destino.id !== "cards-deck" && destino.querySelector(".history-card")) {
-            document.getElementById("hint-text").textContent = "Este hueco ya está ocupado. Elige otro o devuelve la tarjeta al mazo.";
-            return false;
+        const origen = carta.parentElement;
+        if (origen === destino) return false;
+
+        // MEJORA DE FACILIDAD: Si el hueco de la línea del tiempo ya está ocupado,
+        // intercambiamos las cartas automáticamente en lugar de bloquear al jugador.
+        if (destino.id !== "cards-deck") {
+            const cartaExistente = destino.querySelector(".history-card");
+            if (cartaExistente && cartaExistente !== carta) {
+                origen.appendChild(cartaExistente);
+                this.limpiarEstadoValidacionCarta(cartaExistente);
+            }
         }
 
-        const origen = carta.parentElement;
         destino.appendChild(carta);
-
-        // Limpiar estados visuales previos de validación si los hubiera
-        carta.style.borderColor = "";
-        carta.removeAttribute("aria-invalid");
+        this.limpiarEstadoValidacionCarta(carta);
 
         // Actualizar etiquetas ARIA del hueco origen y destino
         this.actualizarEstadoAccesibleHuecos(origen);
         this.actualizarEstadoAccesibleHuecos(destino);
 
-        // Actualizar contadores visuales
+        // Actualizar contadores visuales (sin restar puntos por mover)
         this.movimientos++;
         document.getElementById("moves-display").innerText = this.movimientos;
-        this.actualizarPuntos(-5);
 
         return true;
+    }
+
+    limpiarEstadoValidacionCarta(carta) {
+        carta.style.borderColor = "";
+        carta.removeAttribute("aria-invalid");
+        carta.setAttribute("aria-label", `Tarjeta: ${carta.dataset.titulo}. Pulsa Enter o Espacio para seleccionar y ver pista.`);
+    }
+
+    registrarVistaPista(carta) {
+        if (!this.metricas.pistasVistasIds.has(carta.id)) {
+            this.metricas.pistasVistasIds.add(carta.id);
+            this.metricas.pistasUsadas++;
+        }
     }
 
     actualizarEstadoAccesibleHuecos(zona) {
@@ -311,8 +326,8 @@ class JuegoLineaTiempo {
                 carta.classList.add("dragging", "selected-card");
                 carta.setAttribute("aria-pressed", "true");
 
-                // Mostrar la pista y contabilizar uso (idéntico al dragstart)
-                this.metricas.pistasUsadas++;
+                // Mostrar la pista y contabilizar uso único
+                this.registrarVistaPista(carta);
                 document.getElementById("hint-text").textContent =
                     `Seleccionada: ${carta.dataset.titulo}. Pista: ${carta.dataset.pista} — Usa Tab para ir a una posición de la línea del tiempo y pulsa Enter.`;
             }
@@ -335,7 +350,7 @@ class JuegoLineaTiempo {
                     document.getElementById("hint-text").textContent =
                         `${carta.dataset.titulo} colocada en ${nombreDestino}.`;
                     this.deseleccionarCartaTeclado(false);
-                    carta.focus(); // Devolvemos el foco a la carta movida para no perder la orientación
+                    carta.focus();
                 }
             }
         });
@@ -364,8 +379,8 @@ class JuegoLineaTiempo {
 
             setTimeout(() => { e.target.classList.add("dragging"); }, 0);
 
-            document.getElementById("hint-text").innerText = e.target.dataset.pista;
-            this.metricas.pistasUsadas++;
+            document.getElementById("hint-text").innerText = `Pista: ${e.target.dataset.pista}`;
+            this.registrarVistaPista(e.target);
         });
 
         carta.addEventListener("dragend", (e) => {
@@ -445,6 +460,7 @@ class JuegoLineaTiempo {
         const huecos = document.querySelectorAll("#timeline .drop-zone");
         let cartasCorrectas = 0;
         let hayErrores = false;
+        let huecosVacios = 0;
 
         huecos.forEach(hueco => {
             const carta = hueco.querySelector(".history-card");
@@ -463,6 +479,7 @@ class JuegoLineaTiempo {
                     hayErrores = true;
                 }
             } else {
+                huecosVacios++;
                 hayErrores = true;
             }
         });
@@ -471,29 +488,17 @@ class JuegoLineaTiempo {
             clearInterval(this.temporizador);
             this.terminarJuego(true);
         } else if (hayErrores) {
+            // MEJORA DE FACILIDAD: No se reinicia el tablero ni se baja de nivel.
+            // Se mantienen las cartas en su sitio para que el jugador corrija solo las marcadas en rojo.
             this.metricas.errores++;
-            this.actualizarPuntos(-50);
+            this.actualizarPuntos(-25); // Penalización suave
 
-            clearInterval(this.temporizador);
-
-            if (this.metricas.errores >= 3) {
-                new JuegoLineaTiempo(DATOS_NIVEL_1, 240, 1);
+            if (huecosVacios > 0) {
                 document.getElementById("hint-text").textContent =
-                    "Has llegado a 3 errores. Vuelves a empezar en el nivel 1.";
+                    `Aún quedan ${huecosVacios} hueco(s) vacío(s). Tienes ${cartasCorrectas} de ${this.hitos.length} en su sitio. ¡Completa y corrige las marcadas en rojo!`;
             } else {
                 document.getElementById("hint-text").textContent =
-                    `Orden incorrecto (${cartasCorrectas} de ${this.hitos.length} aciertos). Llevas ${this.metricas.errores} de 3 errores permitidos. El tablero se reiniciará en 5 segundos.`;
-
-                const btnVerify = document.getElementById("btn-verify");
-                btnVerify.disabled = true;
-
-                setTimeout(() => {
-                    btnVerify.disabled = false;
-                    this.tiempoRestante = this.tiempoInicial;
-                    this.prepararTablero();
-                    this.iniciarReloj();
-                    document.getElementById("hint-text").textContent = "Tablero reiniciado. Puedes volver a intentarlo.";
-                }, 5000);
+                    `Tienes ${cartasCorrectas} de ${this.hitos.length} aciertos (en verde). Cambia de sitio las tarjetas marcadas en rojo y vuelve a comprobar.`;
             }
         }
     }
@@ -529,13 +534,13 @@ class JuegoLineaTiempo {
             if (this.nivelActual === 1) {
                 setTimeout(() => {
                     pantallaFinal.setAttribute("hidden", true);
-                    new JuegoLineaTiempo(DATOS_NIVEL_2, 180, 2);
+                    new JuegoLineaTiempo(DATOS_NIVEL_2, 240, 2); // Más tiempo en nivel 2 (4 min)
                 }, 3000);
             }
             else if (this.nivelActual === 2) {
                 setTimeout(() => {
                     pantallaFinal.setAttribute("hidden", true);
-                    new JuegoLineaTiempo(DATOS_NIVEL_3, 120, 3);
+                    new JuegoLineaTiempo(DATOS_NIVEL_3, 180, 3); // Más tiempo en nivel 3 (3 min)
                 }, 3000);
             }
             else if (this.nivelActual === 3) {
@@ -624,5 +629,5 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("zona-timeline").hidden = false;
     document.getElementById("pie-timeline").hidden = false;
     document.getElementById("reintentar-timeline").addEventListener("click", () => location.reload());
-    new JuegoLineaTiempo(DATOS_NIVEL_1, 240, 1);
+    new JuegoLineaTiempo(DATOS_NIVEL_1, 300, 1); // 5 minutos en nivel 1
 });
