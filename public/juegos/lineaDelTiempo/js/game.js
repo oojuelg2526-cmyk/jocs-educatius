@@ -146,8 +146,9 @@ class JuegoLineaTiempo {
             errors_made: this.metricas.errores,
             level_time: this.metricas.calcularTiempoTotal(),
             hints_used: this.metricas.pistasUsadas,
-            final_score: this.metricas.puntuacionFinal || this.puntos,
-            nivel_jugado: this.nivelActual
+            final_score: victoria ? (this.metricas.puntuacionFinal || this.puntos) : 0,
+            nivel_jugado: this.nivelActual,
+            completed: victoria // <-- Muy útil para el modelo predictivo y análisis de fricción
         };
 
         const respuesta = await Cerda.enviar(datosBD);
