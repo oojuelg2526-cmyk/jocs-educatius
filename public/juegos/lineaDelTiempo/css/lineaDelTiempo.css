@@ -1,152 +1,124 @@
-/* Estilo común de los 4 juegos: base, tipografía, cabecera, pie y botones.
-   Se incluye en cada index.html después de variables.css y antes del CSS propio del juego.
-   Los colores y medidas salen de variables.css (las mismas que la landing, web.css). */
+/*
+Estilo del juego Línea del Tiempo
+Las variables de colores y tipografías son las del estilo común del proyecto 
+(papel sepia, tinta y regla antigua); cuando exista el CSS común se importarán de allí. 
+*/
 
 :root {
-    --borde: 2px solid var(--tinta);
-    --dorado: #b8860b;
-    /* las estrellas */
-}
+    --paper: #f3ead6;
 
-* {
-    box-sizing: border-box;
+    --paper-2: #fbf6ea;
+
+    --ink: #2b2a28;
+
+    --ink-soft: #5a554a;
+
+    --line: #cbbd9c;
+
+    --red: #a63d2a;
+
+    --green: #35624f;
+
+    --blue: #2a4668;
+
+    --gold: #b8860b;
+
+    --font-title: Georgia, "Iowan Old Style", "Times New Roman", serif;
+
+    --font-body: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
 body {
     margin: 0;
-    min-height: 100vh;
-    background: var(--papel);
-    color: var(--tinta);
-    font-family: var(--letra-cuerpo);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
     line-height: 1.5;
 }
 
 h1,
-h2,
-h3 {
-    font-family: var(--letra-titulo);
-    line-height: 1.15;
+h2 {
+    font-family: var(--font-title);
     margin: 0;
 }
 
 button,
-input,
 select {
     font: inherit;
 }
 
 :focus-visible {
-    outline: 3px solid var(--azul);
-    outline-offset: 3px;
+    outline: 3px solid var(--blue);
+    outline-offset: 2px;
 }
 
-[hidden] {
-    display: none !important;
-}
 
-/* ---------- Cabecera: papel claro con filete de tinta, como la de la landing ---------- */
-.cabecera,
+
 .top {
     display: flex;
     align-items: center;
     gap: 1rem;
     flex-wrap: wrap;
-    padding: 0.6rem 1rem;
-    background: var(--papel-2);
-    color: var(--tinta);
-    border-bottom: var(--borde);
+    padding: 0.7rem 1rem;
+    background: var(--paper-2);
+    border-bottom: 2px solid var(--ink);
 }
 
-.cabecera h1,
 .top h1 {
-    font-size: 1.25rem;
-    color: var(--tinta);
-    font-variant: normal;
+    font-size: 1.4rem;
+    margin-right: auto;
 }
 
-/* ---------- Pie ---------- */
-.pie,
-.site-footer {
-    margin-top: 1.5rem;
-    padding: 1rem;
-    background: var(--papel-2);
-    border-top: var(--borde);
-    color: var(--tinta-suave);
-    font-size: 0.9rem;
-    text-align: center;
+.levels {
+    display: flex;
+    gap: 0.4rem;
 }
 
-.pie p,
-.site-footer p {
-    margin: 0;
-}
-
-.pie a,
-.site-footer a {
-    color: var(--azul);
-}
-
-/* ---------- Botones y selectores ---------- */
-.boton-comun,
-.cabecera select,
-.top select {
+.levels button {
     min-height: 44px;
     padding: 0.4rem 0.9rem;
-    border: var(--borde);
-    border-radius: var(--radio);
-    background: var(--papel);
-    color: var(--tinta);
-    font-weight: 600;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    background: var(--paper);
     cursor: pointer;
+    font-weight: 600;
 }
 
-.boton-comun:hover {
-    background: var(--papel-3);
+.levels button[aria-current="true"] {
+    background: var(--ink);
+    color: var(--paper);
 }
 
-.boton-comun:disabled {
+.levels button:disabled {
     opacity: 0.45;
     cursor: not-allowed;
 }
 
-.boton-comun.principal {
-    background: var(--rojo);
-    border-color: var(--rojo-oscuro);
-    color: #fff;
+.lang {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
 }
 
-.boton-comun.principal:hover {
-    background: var(--rojo-oscuro);
+.lang select {
+    min-height: 44px;
+    padding: 0.3rem 0.5rem;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--ink);
 }
 
-/* Tarjeta de papel */
-.tarjeta-comun {
-    background: var(--papel-2);
-    border: var(--borde);
-    border-radius: var(--radio);
-    box-shadow: var(--sombra);
-}
 
-/* Variables comunes de «Cerdà perdió el plano»: colores, tipografías y medidas.
-   Las usan la web (web.css) y los juegos, para que todo tenga el mismo estilo. */
 
-:root {
-    --papel: #f3ead6;
-    --papel-2: #faf5e9;
-    --papel-3: #ede2c6;
-    --tinta: #2b2a28;
-    --tinta-suave: #57524a;
-    --linea: #cbbd9c;
-    --rojo: #a63d2a;
-    --rojo-oscuro: #8a3122;
-    --verde: #35624f;
-    --azul: #2a4668;
-    --sepia: #6f5226;
-    --radio: 10px;
-    --sombra: 0 2px 0 rgba(43, 42, 40, 0.12);
-    --letra-titulo: Georgia, "Iowan Old Style", "Times New Roman", serif;
-    --letra-cuerpo: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    --ancho: 1100px;
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 1.25rem;
+    width: min(1100px, 100% - 2rem);
+    margin: 1.25rem auto;
 }
 
 /* =========================================
