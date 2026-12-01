@@ -238,7 +238,8 @@ select {
 /* Contenedor de la fotografía histórica */
 .history-card .card-img {
     width: 100%;
-    height: 74px;
+    /* Ajusta esta altura al diseño de tu tarjeta */
+    height: 160px;
     background: #dcd0b8;
     border: 1px solid var(--ink-soft);
     border-radius: 2px;
