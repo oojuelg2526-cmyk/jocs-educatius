@@ -21,7 +21,15 @@ class GameSession extends Model
 
     protected function casts(): array
     {
-        return ['date_time' => 'datetime', 'ended_at' => 'datetime'];
+        // SQL Server devuelve los números como texto ("2"). Sin estos casts, la
+        // comparación estricta de MetricasController ("2" !== 2) daba siempre «distinto»
+        // y el segundo nivel de una misma sesión se rechazaba con un 403.
+        return [
+            'user_id' => 'integer',
+            'game_id' => 'integer',
+            'date_time' => 'datetime',
+            'ended_at' => 'datetime',
+        ];
     }
 
     public function user(): BelongsTo

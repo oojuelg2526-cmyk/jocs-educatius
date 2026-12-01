@@ -38,17 +38,23 @@ const Cerda = {
   // misma sesión; si se cierra la pestaña, la próxima visita es una sesión nueva.
 
   // Crea una sesión nueva para el juego y devuelve su session_id.
+  // También se apunta de quién es, para no mezclar jugadores en la misma pestaña.
   nuevaSesion(juego) {
     const id = Cerda.crearUuid();
     Cerda.escribir(Cerda.almacenSesion(), "cerda_session_" + juego, id);
+    Cerda.escribir(Cerda.almacenSesion(), "cerda_jugador_" + juego, Cerda.usuario());
     Cerda.escribir(Cerda.almacenSesion(), "cerda_inicio_" + juego, String(Date.now()));
     return id;
   },
 
   // session_id de la visita actual. Si no hay ninguno (o no es válido), crea uno.
+  // Si la sesión es de otro jugador (p. ej. se jugó como invitado y después se inició
+  // sesión en la misma pestaña), también se crea una nueva: el servidor no deja
+  // guardar niveles en la sesión de otro usuario.
   sesionActual(juego) {
     const guardado = Cerda.leer(Cerda.almacenSesion(), "cerda_session_" + juego);
-    if (guardado !== null && Cerda.esUuid(guardado)) {
+    const jugador = Cerda.leer(Cerda.almacenSesion(), "cerda_jugador_" + juego);
+    if (guardado !== null && Cerda.esUuid(guardado) && jugador === Cerda.usuario()) {
       return guardado;
     }
     return Cerda.nuevaSesion(juego);
