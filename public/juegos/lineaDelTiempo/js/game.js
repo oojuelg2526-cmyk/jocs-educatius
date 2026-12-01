@@ -153,7 +153,7 @@ class JuegoLineaTiempo {
             const cardImg = document.createElement("div");
             cardImg.classList.add("card-img");
             if (hito.img) {
-                cardImg.style.backgroundImage = `${hito.img}`;
+                cardImg.style.backgroundImage = `url("${hito.img}")`;
                 cardImg.style.backgroundSize = "cover";
                 cardImg.style.backgroundPosition = "center";
             }
