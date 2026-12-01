@@ -12,15 +12,17 @@ class GameSeeder extends Seeder
     {
         $juegos = [
             1 => 'memory',
-            2 => 'eixample',
+            2 => 'tracat-cerda', // antes "eixample": el juego 2 ahora es «Traça el camí de Cerdà»
             3 => 'timeline',
             4 => 'metro',
         ];
 
+        // Se busca por el orden y no por el slug: así, si la BD ya tenía el juego 2 como
+        // "eixample", se le cambia el slug en lugar de crear un quinto juego.
         foreach ($juegos as $orden => $slug) {
             $juego = Game::updateOrCreate(
-                ['slug' => $slug],
-                ['order_no' => $orden, 'name_key' => "games.$slug"]
+                ['order_no' => $orden],
+                ['slug' => $slug, 'name_key' => "games.$slug"]
             );
             for ($nivel = 1; $nivel <= 3; $nivel++) {
                 $juego->levels()->updateOrCreate(
@@ -34,7 +36,8 @@ class GameSeeder extends Seeder
             ['metric_key' => 'attempts'],
             ['description' => 'Intentos de pareja', 'value_type' => 'int']
         );
-        Game::where('slug', 'eixample')->first()->metricDefinitions()->updateOrCreate(
+        // Métrica que tenía el juego 2 cuando era el Eixample. Pendiente: Roger decide la de su juego.
+        Game::where('slug', 'tracat-cerda')->first()->metricDefinitions()->updateOrCreate(
             ['metric_key' => 'puzzles_solved'],
             ['description' => 'Puzles resueltos', 'value_type' => 'int']
         );

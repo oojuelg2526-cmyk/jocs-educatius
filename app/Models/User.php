@@ -33,6 +33,15 @@ class User extends Authenticatable
         ];
     }
 
+    // Las cuentas que crean los juegos para quien juega sin sesión llevan un correo de este dominio.
+    // Nadie puede registrarse con él, así que sirve para distinguirlas de las cuentas con contraseña.
+    public const DOMINIO_INVITADO = 'jugador.local';
+
+    public function esInvitado(): bool
+    {
+        return $this->role === 'player' && str_ends_with(mb_strtolower($this->email), '@'.self::DOMINIO_INVITADO);
+    }
+
     public function isAdmin(): bool
     {
         return in_array($this->role, ['admin', 'superadmin'], true);
