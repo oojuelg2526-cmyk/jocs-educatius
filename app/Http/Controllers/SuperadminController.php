@@ -25,7 +25,7 @@ class SuperadminController extends Controller
         // Contraseña de 12 caracteres como mínimo, igual que la del superadmin
         $datos = $request->validateWithBag('crear', [
             'username' => ['required', 'string', 'alpha_dash', 'max:40', 'unique:users,username'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email', 'not_regex:/@jugador\.local$/i'],
             'password' => ['required', 'string', 'min:12', 'max:255'],
         ]);
 
@@ -43,7 +43,7 @@ class SuperadminController extends Controller
         $request->merge(['email' => mb_strtolower(trim((string) $request->input('email')))]);
         $datos = $request->validateWithBag('admin_'.$usuario->id, [
             'username' => ['required', 'string', 'alpha_dash', 'max:40', Rule::unique('users', 'username')->ignore($usuario->id)],
-            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($usuario->id)],
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($usuario->id), 'not_regex:/@jugador\.local$/i'],
             'password' => ['nullable', 'string', 'min:12', 'max:255'],
         ]);
 

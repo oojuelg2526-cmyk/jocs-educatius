@@ -1,3 +1,126 @@
+/*
+Estilo del juego Línea del Tiempo
+Las variables de colores y tipografías son las del estilo común del proyecto 
+(papel sepia, tinta y regla antigua); cuando exista el CSS común se importarán de allí. 
+*/
+
+:root {
+    --paper: #f3ead6;
+
+    --paper-2: #fbf6ea;
+
+    --ink: #2b2a28;
+
+    --ink-soft: #5a554a;
+
+    --line: #cbbd9c;
+
+    --red: #a63d2a;
+
+    --green: #35624f;
+
+    --blue: #2a4668;
+
+    --gold: #b8860b;
+
+    --font-title: Georgia, "Iowan Old Style", "Times New Roman", serif;
+
+    --font-body: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height: 1.5;
+}
+
+h1,
+h2 {
+    font-family: var(--font-title);
+    margin: 0;
+}
+
+button,
+select {
+    font: inherit;
+}
+
+:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 2px;
+}
+
+
+
+.top {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding: 0.7rem 1rem;
+    background: var(--paper-2);
+    border-bottom: 2px solid var(--ink);
+}
+
+.top h1 {
+    font-size: 1.4rem;
+    margin-right: auto;
+}
+
+.levels {
+    display: flex;
+    gap: 0.4rem;
+}
+
+.levels button {
+    min-height: 44px;
+    padding: 0.4rem 0.9rem;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    background: var(--paper);
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.levels button[aria-current="true"] {
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.levels button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.lang {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+}
+
+.lang select {
+    min-height: 44px;
+    padding: 0.3rem 0.5rem;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--ink);
+}
+
+
+
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 1.25rem;
+    width: min(1100px, 100% - 2rem);
+    margin: 1.25rem auto;
+}
+
 /* =========================================
    CSS DEL JUEGO LÍNEA DEL TIEMPO
    ========================================= */

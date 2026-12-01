@@ -1,7 +1,8 @@
 // Clase básica para guardar la información de cada tarjeta (hito histórico)
 class HitoHistorico {
-    constructor(id, titulo, epoca, orden, pista) {
+    constructor(id, titulo, epoca, orden, pista, img) {
         this.id = id;
+        this.img = img;
         this.titulo = titulo;
         this.epoca = epoca;
         this.orden = orden;
@@ -34,7 +35,7 @@ class JuegoLineaTiempo {
         this.datosNivel = datosNivel;
         this.tiempoInicial = tiempo;
 
-        this.hitos = datosNivel.map(dato => new HitoHistorico(dato.id, dato.title, dato.label, dato.order, dato.hint));
+        this.hitos = datosNivel.map(dato => new HitoHistorico(dato.id, dato.title, dato.label, dato.order, dato.hint, dato.img));
         this.metricas = new MetricasPartida();
 
         this.nivelActual = nivelActual;
@@ -46,13 +47,13 @@ class JuegoLineaTiempo {
         if (panelLevel) panelLevel.textContent = `NIVEL ${this.nivelActual} de 3`;
 
         // Reiniciamos marcadores visuales al iniciar nivel
-        document.getElementById("moves-display").innerText = "0";
-        document.getElementById("points-display").innerText = this.puntos;
-
         this.tiempoRestante = tiempo; // Asignación dinámica del tiempo
         this.puntos = 850;
         this.movimientos = 0;
         this.temporizador = null;
+
+        document.getElementById("moves-display").innerText = "0";
+        document.getElementById("points-display").innerText = this.puntos;
 
         // Limpiar event listeners previos clonando el botón para evitar que se acumulen clics de niveles anteriores
         const oldBtn = document.getElementById("btn-verify");
@@ -151,6 +152,11 @@ class JuegoLineaTiempo {
             // Creamos el div de la imagen
             const cardImg = document.createElement("div");
             cardImg.classList.add("card-img");
+            if (hito.img) {
+                cardImg.style.backgroundImage = `url("${hito.img}")`;
+                cardImg.style.backgroundSize = "cover";
+                cardImg.style.backgroundPosition = "center";
+            }
 
             // Creamos el span del título e insertamos el texto
             const cardTitle = document.createElement("span");

@@ -83,6 +83,23 @@ test("al recargar la página (mismo sessionStorage) se mantiene la sesión", () 
   assert.equal(recarga.Cerda.sesionActual("eixample"), id);
 });
 
+test("si cambia el jugador en la misma pestaña, la sesión es nueva", () => {
+  // Primero juega como invitado...
+  const invitado = cargar();
+  const id = invitado.Cerda.sesionActual("memory");
+  // ...y después inicia sesión: la web guarda su nombre en cerda_username
+  const conSesion = cargar({ cerda_username: "maria" }, invitado.sesion);
+  const nueva = conSesion.Cerda.sesionActual("memory");
+  assert.notEqual(nueva, id);
+  assert.equal(conSesion.Cerda.sesionActual("memory"), nueva);
+  assert.equal(conSesion.sesion.cerda_jugador_memory, "maria");
+});
+
+test("una sesión guardada sin jugador (versión anterior) se sustituye", () => {
+  const { Cerda } = cargar({}, { cerda_session_metro: "0f8fad5b-d9cb-469f-a165-70867728950e" });
+  assert.notEqual(Cerda.sesionActual("metro"), "0f8fad5b-d9cb-469f-a165-70867728950e");
+});
+
 test("nuevaSesion cambia el session_id y un valor guardado no válido se sustituye", () => {
   const { Cerda } = cargar({}, { cerda_session_timeline: "0000-0000" });
   const id = Cerda.sesionActual("timeline");
@@ -147,4 +164,42 @@ test("enviar avisa en la consola si el servidor contesta con error", async () =>
   await Cerda.enviar({});
   assert.equal(avisos.length, 1);
   assert.match(avisos[0], /422/);
+});
+
+test("enviar manda la cookie de sesión y el token CSRF de la cookie XSRF-TOKEN", async () => {
+  const llamadas = [];
+  const fetch = (url, opciones) => {
+    llamadas.push({ url, opciones });
+    return Promise.resolve({ ok: true, status: 201 });
+  };
+  const document = { cookie: "cerda_lang=ca; XSRF-TOKEN=eyJpdiI6%3D%3Dabc; laravel_session=x" };
+  const { Cerda } = cargar({}, {}, { fetch, document });
+  await Cerda.enviar({ game: "memory" });
+  assert.equal(llamadas[0].opciones.credentials, "same-origin");
+  assert.equal(llamadas[0].opciones.headers["X-XSRF-TOKEN"], "eyJpdiI6==abc");
+});
+
+test("sin cookie XSRF-TOKEN no se manda la cabecera", async () => {
+  const llamadas = [];
+  const fetch = (url, opciones) => {
+    llamadas.push({ url, opciones });
+    return Promise.resolve({ ok: true, status: 201 });
+  };
+  const { Cerda } = cargar({}, {}, { fetch, document: { cookie: "" } });
+  await Cerda.enviar({});
+  assert.equal("X-XSRF-TOKEN" in llamadas[0].opciones.headers, false);
+});
+
+test("si el token ha caducado (419), pide una página y reenvía una sola vez", async () => {
+  const llamadas = [];
+  const respuestas = [{ ok: false, status: 419 }, { ok: true, status: 200 }, { ok: true, status: 201 }];
+  const fetch = (url, opciones) => {
+    llamadas.push({ url, opciones });
+    return Promise.resolve(respuestas.shift());
+  };
+  const { Cerda, avisos } = cargar({}, {}, { fetch });
+  const resultado = await Cerda.enviar({ game: "metro" });
+  assert.deepEqual(llamadas.map((l) => l.url), ["/api/guardar-metricas", "/", "/api/guardar-metricas"]);
+  assert.equal(resultado.status, 201);
+  assert.equal(avisos.length, 0);
 });

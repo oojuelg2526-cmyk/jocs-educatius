@@ -38,17 +38,23 @@ const Cerda = {
   // misma sesión; si se cierra la pestaña, la próxima visita es una sesión nueva.
 
   // Crea una sesión nueva para el juego y devuelve su session_id.
+  // También se apunta de quién es, para no mezclar jugadores en la misma pestaña.
   nuevaSesion(juego) {
     const id = Cerda.crearUuid();
     Cerda.escribir(Cerda.almacenSesion(), "cerda_session_" + juego, id);
+    Cerda.escribir(Cerda.almacenSesion(), "cerda_jugador_" + juego, Cerda.usuario());
     Cerda.escribir(Cerda.almacenSesion(), "cerda_inicio_" + juego, String(Date.now()));
     return id;
   },
 
   // session_id de la visita actual. Si no hay ninguno (o no es válido), crea uno.
+  // Si la sesión es de otro jugador (p. ej. se jugó como invitado y después se inició
+  // sesión en la misma pestaña), también se crea una nueva: el servidor no deja
+  // guardar niveles en la sesión de otro usuario.
   sesionActual(juego) {
     const guardado = Cerda.leer(Cerda.almacenSesion(), "cerda_session_" + juego);
-    if (guardado !== null && Cerda.esUuid(guardado)) {
+    const jugador = Cerda.leer(Cerda.almacenSesion(), "cerda_jugador_" + juego);
+    if (guardado !== null && Cerda.esUuid(guardado) && jugador === Cerda.usuario()) {
       return guardado;
     }
     return Cerda.nuevaSesion(juego);
@@ -101,14 +107,19 @@ const Cerda = {
 
   // Envía las métricas de un nivel. Nunca rompe el juego: si falla la red o el
   // servidor contesta con un error, solo se avisa en la consola.
+  // Va con la cookie de la sesión de la web (así el servidor sabe quién ha iniciado sesión)
+  // y con el token CSRF en la cabecera X-XSRF-TOKEN, que Laravel comprueba.
+  // Si el token ha caducado (error 419, p. ej. tras horas sin tocar la web), se pide
+  // una página de la web para tener uno nuevo y se vuelve a enviar una sola vez.
   enviar(datos) {
     try {
-      return fetch("/api/guardar-metricas", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(datos),
-        keepalive: true, // así se envía aunque el jugador cambie de página justo después
-      })
+      return Cerda.post(datos)
+        .then((respuesta) => {
+          if (respuesta.status === 419) {
+            return fetch("/", { credentials: "same-origin" }).then(() => Cerda.post(datos));
+          }
+          return respuesta;
+        })
         .then((respuesta) => {
           if (!respuesta.ok) {
             console.warn("El servidor no ha guardado las métricas. Estado:", respuesta.status);
@@ -123,6 +134,40 @@ const Cerda = {
       console.warn("No se han podido enviar las métricas.", error);
       return Promise.resolve(null);
     }
+  },
+
+  // El POST en sí, con las cabeceras que pide el servidor.
+  post(datos) {
+    const cabeceras = { "Content-Type": "application/json", Accept: "application/json" };
+    const token = Cerda.tokenCsrf();
+    if (token !== "") {
+      cabeceras["X-XSRF-TOKEN"] = token;
+    }
+    return fetch("/api/guardar-metricas", {
+      method: "POST",
+      headers: cabeceras,
+      body: JSON.stringify(datos),
+      credentials: "same-origin", // manda la cookie de la sesión
+      keepalive: true, // así se envía aunque el jugador cambie de página justo después
+    });
+  },
+
+  // Token CSRF: Laravel lo deja en la cookie XSRF-TOKEN en cada página de la web.
+  tokenCsrf() {
+    try {
+      if (typeof document === "undefined" || typeof document.cookie !== "string") {
+        return "";
+      }
+      for (const trozo of document.cookie.split(";")) {
+        const [nombre, ...resto] = trozo.trim().split("=");
+        if (nombre === "XSRF-TOKEN") {
+          return decodeURIComponent(resto.join("="));
+        }
+      }
+    } catch (error) {
+      // sin cookies: el servidor contestará 419 y se avisará en la consola
+    }
+    return "";
   },
 
   // ---------- Lectura y escritura sin errores ----------
