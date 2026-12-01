@@ -83,6 +83,23 @@ test("al recargar la página (mismo sessionStorage) se mantiene la sesión", () 
   assert.equal(recarga.Cerda.sesionActual("eixample"), id);
 });
 
+test("si cambia el jugador en la misma pestaña, la sesión es nueva", () => {
+  // Primero juega como invitado...
+  const invitado = cargar();
+  const id = invitado.Cerda.sesionActual("memory");
+  // ...y después inicia sesión: la web guarda su nombre en cerda_username
+  const conSesion = cargar({ cerda_username: "maria" }, invitado.sesion);
+  const nueva = conSesion.Cerda.sesionActual("memory");
+  assert.notEqual(nueva, id);
+  assert.equal(conSesion.Cerda.sesionActual("memory"), nueva);
+  assert.equal(conSesion.sesion.cerda_jugador_memory, "maria");
+});
+
+test("una sesión guardada sin jugador (versión anterior) se sustituye", () => {
+  const { Cerda } = cargar({}, { cerda_session_metro: "0f8fad5b-d9cb-469f-a165-70867728950e" });
+  assert.notEqual(Cerda.sesionActual("metro"), "0f8fad5b-d9cb-469f-a165-70867728950e");
+});
+
 test("nuevaSesion cambia el session_id y un valor guardado no válido se sustituye", () => {
   const { Cerda } = cargar({}, { cerda_session_timeline: "0000-0000" });
   const id = Cerda.sesionActual("timeline");
