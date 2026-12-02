@@ -146,9 +146,8 @@ class JuegoLineaTiempo {
             errors_made: this.metricas.errores,
             level_time: this.metricas.calcularTiempoTotal(),
             hints_used: this.metricas.pistasUsadas,
-            final_score: victoria ? (this.metricas.puntuacionFinal || this.puntos) : 0,
-            nivel_jugado: this.nivelActual,
-            completed: victoria // <-- Muy útil para el modelo predictivo y análisis de fricción
+            final_score: this.metricas.puntuacionFinal || this.puntos,
+            nivel_jugado: this.nivelActual
         };
 
         const respuesta = await Cerda.enviar(datosBD);
@@ -222,12 +221,12 @@ class JuegoLineaTiempo {
             // Creamos el div de la imagen con rol semántico
             const cardImg = document.createElement("div");
             cardImg.classList.add("card-img");
-
             if (hito.img) {
-                const img = document.createElement("img");
-                img.src = hito.img;
-                img.alt = `Ilustración histórica de ${hito.title}`;
-                cardImg.appendChild(img);
+                cardImg.style.backgroundImage = `url("${hito.img}")`;
+                cardImg.style.backgroundSize = "cover";
+                cardImg.style.backgroundPosition = "center";
+                cardImg.setAttribute("role", "img");
+                cardImg.setAttribute("aria-label", `Ilustración histórica de ${hito.titulo}`);
             }
 
             // Creamos el span del título
