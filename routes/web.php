@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegistroController;
+use App\Http\Controllers\MetricasController;
 use App\Http\Controllers\PaginaController;
 use App\Http\Controllers\SuperadminController;
 use Illuminate\Support\Facades\Route;
@@ -30,6 +31,10 @@ Route::post('/logout', [LoginController::class, 'salir'])->middleware('auth')->n
 // Administración: admin y superadmin gestionan jugadores y puntuaciones
 Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/', [AdminController::class, 'index'])->name('admin');
+
+    // Vista del informe y datos que se procesan con Python en el navegador.
+    Route::get('/metricas', [MetricasController::class, 'informe'])->name('admin.metricas');
+    Route::get('/metricas/datos', [MetricasController::class, 'datos'])->name('admin.metricas.datos');
     Route::put('/usuarios/{usuario}', [AdminController::class, 'actualizarUsuario'])->name('admin.usuarios.actualizar');
     Route::patch('/usuarios/{usuario}/estado', [AdminController::class, 'cambiarEstado'])->name('admin.usuarios.estado');
     Route::put('/puntuaciones/{partida}', [AdminController::class, 'actualizarPuntuacion'])->name('admin.puntuaciones.actualizar');
