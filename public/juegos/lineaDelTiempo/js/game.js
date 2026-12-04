@@ -568,7 +568,7 @@ const DATOS_NIVEL_1 = [
     { id: "m1", img: 'img/n1_barcino.jpg', title: "Barcino romana", label: "Época romana", order: 1, hint: "Fundada por el emperador Augusto." },
     { id: "m2", img: 'img/n1_murallas.jpg', title: "Murallas medievales", label: "S. XI-XV", order: 2, hint: "Protegían la ciudad durante la expansión gótica." },
     { id: "m3", img: 'img/n1_eixample.jpg', title: "El Eixample", label: "1860s", order: 3, hint: "Ildefons Cerdà ideó esta cuadrícula." },
-    { id: "m4", img: 'img/n1_jjoo.jpg', title: "JJOO", label: "1992", order: 4, hint: "Abrió definitivamente la ciudad al mar." }
+    { id: "m4", img: 'img/n1_jjoo.jpg', title: "Juegos Olimpicos", label: "1992", order: 4, hint: "Abrió definitivamente la ciudad al mar." }
 ];
 
 const DATOS_NIVEL_2 = [
