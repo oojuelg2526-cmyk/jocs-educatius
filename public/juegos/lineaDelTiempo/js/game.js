@@ -252,8 +252,6 @@ class JuegoLineaTiempo {
         const origen = carta.parentElement;
         if (origen === destino) return false;
 
-        // MEJORA DE FACILIDAD: Si el hueco de la línea del tiempo ya está ocupado,
-        // intercambiamos las cartas automáticamente en lugar de bloquear al jugador.
         if (destino.id !== "cards-deck") {
             const cartaExistente = destino.querySelector(".history-card");
             if (cartaExistente && cartaExistente !== carta) {
@@ -265,11 +263,9 @@ class JuegoLineaTiempo {
         destino.appendChild(carta);
         this.limpiarEstadoValidacionCarta(carta);
 
-        // Actualizar etiquetas ARIA del hueco origen y destino
         this.actualizarEstadoAccesibleHuecos(origen);
         this.actualizarEstadoAccesibleHuecos(destino);
 
-        // Actualizar contadores visuales (sin restar puntos por mover)
         this.movimientos++;
         document.getElementById("moves-display").innerText = this.movimientos;
 
@@ -310,23 +306,19 @@ class JuegoLineaTiempo {
                 e.preventDefault();
                 e.stopPropagation();
 
-                // Si pulsamos sobre la misma carta ya seleccionada, la deseleccionamos
                 if (this.cartaSeleccionadaTeclado === carta) {
                     this.deseleccionarCartaTeclado(true);
                     return;
                 }
 
-                // Deseleccionar cualquier otra carta previa
                 if (this.cartaSeleccionadaTeclado) {
                     this.deseleccionarCartaTeclado(false);
                 }
 
-                // Seleccionar la nueva carta
                 this.cartaSeleccionadaTeclado = carta;
                 carta.classList.add("dragging", "selected-card");
                 carta.setAttribute("aria-pressed", "true");
 
-                // Mostrar la pista y contabilizar uso único
                 this.registrarVistaPista(carta);
                 document.getElementById("hint-text").textContent =
                     `Seleccionada: ${carta.dataset.titulo}. Pista: ${carta.dataset.pista} — Usa Tab para ir a una posición de la línea del tiempo y pulsa Enter.`;
@@ -442,7 +434,6 @@ class JuegoLineaTiempo {
             const timeEl = document.getElementById("time-display");
             timeEl.innerText = `${minutos}:${segundos}`;
 
-            // Avisos accesibles en momentos críticos (30s y 10s) sin saturar el lector
             if (this.tiempoRestante === 30 || this.tiempoRestante === 10) {
                 document.getElementById("hint-text").textContent = `Atención: quedan ${this.tiempoRestante} segundos.`;
             }
@@ -488,10 +479,8 @@ class JuegoLineaTiempo {
             clearInterval(this.temporizador);
             this.terminarJuego(true);
         } else if (hayErrores) {
-            // MEJORA DE FACILIDAD: No se reinicia el tablero ni se baja de nivel.
-            // Se mantienen las cartas en su sitio para que el jugador corrija solo las marcadas en rojo.
             this.metricas.errores++;
-            this.actualizarPuntos(-25); // Penalización suave
+            this.actualizarPuntos(-25);
 
             if (huecosVacios > 0) {
                 document.getElementById("hint-text").textContent =
@@ -517,7 +506,6 @@ class JuegoLineaTiempo {
         enlaceMetro.hidden = true;
         botonReintentar.hidden = victoria;
 
-        // Atributos de diálogo accesible para la pantalla final
         pantallaFinal.setAttribute("role", "dialog");
         pantallaFinal.setAttribute("aria-modal", "true");
         pantallaFinal.setAttribute("aria-labelledby", "end-title");
@@ -525,27 +513,24 @@ class JuegoLineaTiempo {
         if (victoria) {
             this.guardarMetricasBD();
 
-            tituloFinal.textContent = `¡Nivel ${this.nivelActual} Completado!`;
             pantallaFinal.dataset.estat = "superat";
-            mensajeFinal.textContent = `Tiempo real jugado: ${tiempoReal}s\nPuntuación final: ${this.metricas.puntuacionFinal}\nErrores cometidos: ${this.metricas.errores}`;
-
-            pantallaFinal.removeAttribute("hidden");
 
             if (this.nivelActual === 1) {
-                setTimeout(() => {
-                    pantallaFinal.setAttribute("hidden", true);
-                    new JuegoLineaTiempo(DATOS_NIVEL_2, 240, 2); // Más tiempo en nivel 2 (4 min)
-                }, 3000);
+                // Pasamos directamente al Nivel 2 reaprovechando el Nivel 1 y añadiendo 2 nuevos (Total 6)
+                pantallaFinal.hidden = true;
+                new JuegoLineaTiempo(DATOS_NIVEL_2, 240, 2);
             }
             else if (this.nivelActual === 2) {
-                setTimeout(() => {
-                    pantallaFinal.setAttribute("hidden", true);
-                    new JuegoLineaTiempo(DATOS_NIVEL_3, 180, 3); // Más tiempo en nivel 3 (3 min)
-                }, 3000);
+                // Pasamos directamente al Nivel 3 reaprovechando el Nivel 2 y añadiendo 2 nuevos (Total 8)
+                pantallaFinal.hidden = true;
+                new JuegoLineaTiempo(DATOS_NIVEL_3, 180, 3);
             }
             else if (this.nivelActual === 3) {
-                mensajeFinal.textContent += "\n\n¡Has completado todos los niveles!\n¡Cerdà ha recuperado el plano!\nEl siguiente juego ha sido desbloqueado.";
+                // Último nivel superado: Mostramos la pop-up final de enhorabuena y plano recuperado
+                tituloFinal.textContent = "¡Enhorabuena!";
+                mensajeFinal.textContent = `Tiempo real jugado: ${tiempoReal}s\nPuntuación final: ${this.metricas.puntuacionFinal}\nErrores cometidos: ${this.metricas.errores}\n\n¡Has completado todos los niveles!\n¡Cerdà ha recuperado el plano!\nEl siguiente juego ha sido desbloqueado.`;
                 localStorage.setItem("juego3Superado", "true");
+                pantallaFinal.removeAttribute("hidden");
                 enlaceMetro.hidden = false;
                 enlaceMetro.focus();
             }
@@ -561,35 +546,33 @@ class JuegoLineaTiempo {
 }
 
 // =========================================================
-// RA1, RA2: Inicio del script cliente y Datos
+// RA1, RA2: Inicio del script cliente y Datos (Reaprovechando hitos)
 // =========================================================
 
-const DATOS_NIVEL_1 = [
+// Nivel 1: 4 hitos base
+const HITOS_BASE_NIVEL_1 = [
     { id: "m1", img: 'img/n1_barcino.jpg', title: "Barcino romana", label: "Época romana", order: 1, hint: "Fundada por el emperador Augusto." },
     { id: "m2", img: 'img/n1_murallas.jpg', title: "Murallas medievales", label: "S. XI-XV", order: 2, hint: "Protegían la ciudad durante la expansión gótica." },
     { id: "m3", img: 'img/n1_eixample.jpg', title: "El Eixample", label: "1860s", order: 3, hint: "Ildefons Cerdà ideó esta cuadrícula." },
     { id: "m4", img: 'img/n1_jjoo.jpg', title: "Juegos Olimpicos", label: "1992", order: 4, hint: "Abrió definitivamente la ciudad al mar." }
 ];
 
-const DATOS_NIVEL_2 = [
-    { id: "m1", img: 'img/n2_consell.jpg', title: "Consell de Cent", label: "S. XIII", order: 1, hint: "Institución de autogobierno municipal de Barcelona." },
-    { id: "m2", img: 'img/n2_generalitat.jpg', title: "Generalitat", label: "S. XIV", order: 2, hint: "Nace como diputación del General de Catalunya." },
-    { id: "m3", img: 'img/n2_1714.jpg', title: "Guerra de Sucesión", label: "1714", order: 3, hint: "Caída de Barcelona y Decreto de Nueva Planta." },
-    { id: "m4", img: 'img/n2_industria.jpg', title: "Revolución Industrial", label: "S. XIX", order: 4, hint: "Instalación de las primeras fábricas de vapor (Vapor Vell)." },
-    { id: "m5", img: 'img/n2_expoUniversal.jpg', title: "Exposición Universal", label: "1888", order: 5, hint: "Urbanización del parque de la Ciutadella." },
-    { id: "m6", img: 'img/n2_segundaRepublica.jpg', title: "Segunda República", label: "1931", order: 6, hint: "Proclamación de la República desde el balcón de la Generalitat." }
+// Nivel 2: Los 4 hitos anteriores + 2 nuevos (Total 6)
+const NUEVOS_NIVEL_2 = [
+    { id: "m5", img: 'img/n2_industria.jpg', title: "Revolución Industrial", label: "S. XIX", order: 3, hint: "Instalación de las primeras fábricas de vapor (Vapor Vell)." },
+    { id: "m6", img: 'img/n2_expoUniversal.jpg', title: "Exposición Universal", label: "1888", order: 5, hint: "Urbanización del parque de la Ciutadella." }
 ];
 
-const DATOS_NIVEL_3 = [
-    { id: "m1", img: 'img/n3_semanaTragica.png', title: "Semana Trágica", label: "1909", order: 1, hint: "Revuelta popular antimilitarista." },
-    { id: "m2", img: 'img/n3_mancomunidad.png', title: "Mancomunidad", label: "1914", order: 2, hint: "Agrupación de las 4 diputaciones." },
-    { id: "m3", img: 'img/n3_exposicionInternacional.png', title: "Exposición Internacional", label: "1929", order: 3, hint: "Urbanización de la montaña de Montjuïc." },
-    { id: "m4", img: 'img/n3_inicioGuerraCivil.png', title: "Inicio Guerra Civil", label: "1936", order: 4, hint: "Fracaso del golpe de estado en la ciudad." },
-    { id: "m5", img: 'img/n3_bombardeosAereos.png', title: "Bombardeos aéreos", label: "1938", order: 5, hint: "Ataques sistemáticos sobre la población civil." },
-    { id: "m6", img: 'img/n3_caidaDeBarcelona.png', title: "Caída de Barcelona", label: "1939", order: 6, hint: "Entrada de las tropas franquistas." },
-    { id: "m7", img: 'img/n3_huelgaDeTranvias.png', title: "Huelga de Tranvías", label: "1951", order: 7, hint: "Boicot ciudadano por la subida del billete." },
-    { id: "m8", img: 'img/n3_asambleaDeCatalunya.png', title: "Asamblea de Catalunya", label: "1971", order: 8, hint: "Plataforma unitaria antifranquista." }
+const DATOS_NIVEL_1 = [...HITOS_BASE_NIVEL_1];
+const DATOS_NIVEL_2 = [...DATOS_NIVEL_1, ...NUEVOS_NIVEL_2].sort((a, b) => a.order - b.order);
+
+// Nivel 3: Los 6 hitos del nivel 2 + 2 nuevos (Total 8)
+const NUEVOS_NIVEL_3 = [
+    { id: "m7", img: 'img/n3_exposicionInternacional.png', title: "Exposición Internacional", label: "1929", order: 4, hint: "Urbanización de la montaña de Montjuïc." },
+    { id: "m8", img: 'img/n3_huelgaDeTranvias.png', title: "Huelga de Tranvías", label: "1951", order: 7, hint: "Boicot ciudadano por la subida del billete." }
 ];
+
+const DATOS_NIVEL_3 = [...DATOS_NIVEL_2, ...NUEVOS_NIVEL_3].sort((a, b) => a.order - b.order);
 
 document.addEventListener("DOMContentLoaded", () => {
     const textos = {
@@ -629,5 +612,5 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("zona-timeline").hidden = false;
     document.getElementById("pie-timeline").hidden = false;
     document.getElementById("reintentar-timeline").addEventListener("click", () => location.reload());
-    new JuegoLineaTiempo(DATOS_NIVEL_1, 300, 1); // 5 minutos en nivel 1
+    new JuegoLineaTiempo(DATOS_NIVEL_1, 300, 1);
 });
