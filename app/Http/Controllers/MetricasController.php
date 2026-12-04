@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\MetricDefinition;
+
 use App\Models\Game;
 use App\Models\GameSession;
 use App\Models\User;
@@ -44,6 +46,7 @@ class MetricasController extends Controller
             'help_clicks' => ['nullable', 'integer', 'min:0'],
             'stars' => ['nullable', 'integer', 'between:0,3'],
             'completed' => ['nullable', 'boolean'],
+            'undo_count' => ['sometimes', 'integer', 'min:0'],
         ]);
 
         // Si el juego no dice si ha superado el nivel, se supone que sí.
@@ -97,6 +100,28 @@ class MetricasController extends Controller
             'level_reached' => $nivelMasAlto,
             'final_score' => $puntosTotales,
         ]);
+
+        // Traza el camino de Cerdà envía el total de pasos deshechos en la sesión. Se guarda como métrica adicional.
+        if ($juego->slug === 'tracat-cerda' && isset($datos['undo_count'])) {
+            $metrica = $juego -> metricDefinitions() -> where('metric_key', 'undo_count') -> first();
+
+        if ($metrica === null) {
+            $metrica = new MetricDefinition();
+            $metrica->game_id = $juego->id;
+            $metrica->metric_key = 'undo_count';
+            $metrica->description = 'Pasos deshechos';
+            $metrica->value_type = 'int';
+            $metrica->save();
+            }
+            $metricaGuardada = $sesion->metrics()->where('metric_definitions.id', $metrica->id)->first();
+
+        if ($metricaGuardada === null) {
+            $sesion->metrics()->attach($metrica->id, ['value' => $datos['undo_count']]);
+        } else {
+            $metricaGuardada->pivot->value = $datos['undo_count'];
+            $metricaGuardada->pivot->save();
+            }
+        }
 
         // 3. El progreso del jugador en este juego (solo si ha superado el nivel)
         if ($completado) {
