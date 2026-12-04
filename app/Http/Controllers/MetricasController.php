@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 // Recibe el resultado de un nivel de cualquier juego y lo guarda en la base de datos.
 // La ruta lleva la sesión de la web (middleware "web"), así que se sabe quién ha iniciado sesión:
@@ -19,14 +20,58 @@ use Illuminate\Validation\Rule;
 //   - sin sesión, la partida es de una cuenta de invitado con el nombre que envía el juego.
 class MetricasController extends Controller
 {
+    public function informe(): View
+    {
+        return view('admin.metricas');
+    }
+
+    // Esta ruta entrega las sesiones a la vista. Python las analiza en el navegador.
+    public function datos(): JsonResponse
+    {
+        $sesiones = GameSession::query()
+            ->with(['user:id,username', 'game:id,slug', 'attempts.level:id,level_no'])
+            ->orderByDesc('date_time')
+            ->limit(10000)
+            ->get()
+            ->sortBy('date_time')
+            ->values()
+            ->map(function (GameSession $sesion) {
+                $intentos = $sesion->attempts->map(function ($intento) {
+                    return [
+                        'level' => (int) ($intento->level?->level_no ?? 0),
+                        'level_time' => (int) $intento->level_time,
+                        'errors_made' => (int) ($intento->errors_made ?? 0),
+                        'moves_count' => (int) ($intento->moves_count ?? 0),
+                        'help_clicks' => (int) ($intento->help_clicks ?? 0),
+                        'score' => (int) $intento->score,
+                        'stars' => (int) $intento->stars,
+                        'completed' => (bool) $intento->completed,
+                    ];
+                });
+
+                return [
+                    'session_id' => $sesion->session_id,
+                    'player_id' => $sesion->user_id,
+                    'player' => $sesion->user?->username,
+                    'game' => $sesion->game?->slug,
+                    'date_time' => $sesion->date_time?->toIso8601String(),
+                    'session_length' => (int) $sesion->session_length,
+                    'level_reached' => (int) $sesion->level_reached,
+                    'final_score' => (int) $sesion->final_score,
+                    'attempts' => $intentos->values(),
+                ];
+            });
+
+        return response()->json(['sessions' => $sesiones, 'limit' => 10000]);
+    }
     public function guardar(Request $request): JsonResponse
     {
         // El juego 3 envía "nivel_jugado" y "hints_used".
         // Aquí se copian a los nombres comunes: "level" y "help_clicks".
-        if (! $request->has('level') && $request->has('nivel_jugado')) {
+        if (!$request->has('level') && $request->has('nivel_jugado')) {
             $request->merge(['level' => $request->input('nivel_jugado')]);
         }
-        if (! $request->has('help_clicks') && $request->has('hints_used')) {
+        if (!$request->has('help_clicks') && $request->has('hints_used')) {
             $request->merge(['help_clicks' => $request->input('hints_used')]);
         }
 
@@ -140,7 +185,7 @@ class MetricasController extends Controller
         //    El nombre que envía el juego no cuenta, así nadie juega a nombre de otro.
         $autenticado = $request->user();
         if ($autenticado !== null) {
-            if (! $autenticado->is_active) {
+            if (!$autenticado->is_active) {
                 return null;
             }
             return $autenticado;
@@ -149,12 +194,12 @@ class MetricasController extends Controller
         // 2. Sin sesión: cuenta de invitado. Se crea la primera vez que envía datos.
         $usuario = User::firstOrCreate(
             ['username' => $nombre],
-            ['email' => $nombre.'@'.User::DOMINIO_INVITADO, 'password' => Str::random(40), 'role' => 'player']
+            ['email' => $nombre . '@' . User::DOMINIO_INVITADO, 'password' => Str::random(40), 'role' => 'player']
         );
         // Si el nombre es de una cuenta registrada (jugador con contraseña, admin o superadmin),
         // sin sesión no se puede usar: hay que iniciar sesión.
         // (is_active es null en una cuenta recién creada: la BD la crea activa)
-        if (! $usuario->esInvitado() || $usuario->is_active === false) {
+        if (!$usuario->esInvitado() || $usuario->is_active === false) {
             return null;
         }
         return $usuario;
