@@ -239,7 +239,7 @@ select {
 .history-card .card-img {
     width: 100%;
     /* Ajusta esta altura al diseño de tu tarjeta */
-    height: 160px;
+    height: 100px;
     background: #dcd0b8;
     border: 1px solid var(--ink-soft);
     border-radius: 2px;
