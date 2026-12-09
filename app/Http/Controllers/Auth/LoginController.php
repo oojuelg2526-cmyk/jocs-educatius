@@ -3,43 +3,48 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Contracts\View\View;
-use Illuminate\Http\RedirectResponse;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class LoginController extends Controller
 {
-    public function formulario(): View
+    public function formulario()
     {
         return view('auth.login');
     }
 
-    public function entrar(Request $request): RedirectResponse
+    public function entrar(Request $request)
     {
-        $datos = $request->validate([
-            'username' => ['required', 'string'],
-            'password' => ['required', 'string'],
+        $request->validate([
+            'username' => 'required',
+            'password' => 'required',
         ]);
 
-        // is_active => false deja fuera a un usuario desactivado sin borrarlo
-        $credenciales = $datos + ['is_active' => true];
+        // Buscamos el usuario y comprobamos la contraseña con el hash de la base de datos
+        $usuario = User::where('username', $request->username)->first();
 
-        if (! Auth::attempt($credenciales, $request->boolean('recordar'))) {
-            return back()
-                ->withInput($request->only('username'))
-                ->withErrors(['username' => __('auth.failed')]);
+        if ($usuario && $usuario->is_active && Hash::check($request->password, $usuario->password)) {
+            Auth::login($usuario);
+            $request->session()->regenerate();
+
+            $usuario->last_login_at = now();
+            $usuario->save();
+
+            if ($usuario->isAdmin()) {
+                return redirect()->route('admin');
+            }
+
+            return redirect('/');
         }
 
-        $request->session()->regenerate(); // evita la fijación de sesión
+        session()->flash('error', 'Usuari o contrasenya incorrectes.');
 
-        $usuario = Auth::user();
-        $usuario->forceFill(['last_login_at' => now()])->save();
-
-        return redirect()->intended($usuario->isAdmin() ? route('admin') : '/');
+        return redirect()->back()->withInput($request->only('username'));
     }
 
-    public function salir(Request $request): RedirectResponse
+    public function salir(Request $request)
     {
         Auth::logout();
         $request->session()->invalidate();

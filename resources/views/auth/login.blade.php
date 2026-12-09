@@ -4,28 +4,36 @@
 @section('descripcion', 'Entra amb el teu usuari per jugar a «Cerdà ha perdut el plànol».')
 
 @section('contenido')
-    <p class="antetitulo" data-i18n="cuenta.antetitulo">El teu compte</p>
     <h1 class="titulo-pagina" data-i18n="entrar.titulo">Entrar</h1>
 
-    <form class="tarjeta formulario" method="POST" action="{{ route('login') }}" novalidate>
+    @if (session('error'))
+        <p class="aviso aviso-error">{{ session('error') }}</p>
+    @endif
+    @if ($errors->any())
+        <div class="aviso aviso-error">
+            <ul>
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <form class="formulario" method="POST" action="{{ route('login') }}">
         @csrf
-        @include('partials.campo', [
-            'id' => 'username', 'nombre' => 'username', 'etiqueta' => 'Usuari', 'clave' => 'campo.usuario',
-            'valor' => old('username'), 'autocomplete' => 'username',
-            'placeholder' => 'el teu usuari', 'clavePlaceholder' => 'ph.usuario',
-        ])
-        @include('partials.campo', [
-            'id' => 'password', 'nombre' => 'password', 'tipo' => 'password',
-            'etiqueta' => 'Contrasenya', 'clave' => 'campo.contrasena', 'autocomplete' => 'current-password',
-        ])
-        <div class="casilla">
-            <input type="checkbox" id="recordar" name="recordar" value="1" @checked(old('recordar'))>
-            <label for="recordar" data-i18n="entrar.recordar">Recorda’m en aquest dispositiu</label>
+        <div class="campo">
+            <label for="username" data-i18n="campo.usuario">Usuari</label>
+            <input type="text" id="username" name="username" value="{{ old('username') }}">
+        </div>
+        <div class="campo">
+            <label for="password" data-i18n="campo.contrasena">Contrasenya</label>
+            <input type="password" id="password" name="password">
         </div>
         <button type="submit" class="boton boton-principal" data-i18n="entrar.boton">Inicia la sessió</button>
-        <p class="nota sin-margen">
-            <span data-i18n="entrar.sin_cuenta">Encara no tens compte?</span>
-            <a href="{{ route('registro') }}" data-i18n="entrar.registrate">Registra’t</a>
-        </p>
     </form>
+
+    <p>
+        <span data-i18n="entrar.sin_cuenta">Encara no tens compte?</span>
+        <a href="{{ route('registro') }}" data-i18n="entrar.registrate">Registra’t</a>
+    </p>
 @endsection
