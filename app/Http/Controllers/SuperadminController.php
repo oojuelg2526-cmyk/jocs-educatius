@@ -4,22 +4,20 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
 use App\Models\User;
-use Illuminate\Contracts\View\View;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 // Gestión de administradores. Solo entra el superadmin (middleware "superadmin").
 class SuperadminController extends Controller
 {
-    public function index(): View
+    public function index()
     {
         return view('admin.administradores', [
             'administradores' => User::where('role', 'admin')->orderBy('username')->get(),
         ]);
     }
 
-    public function crear(Request $request): RedirectResponse
+    public function crear(Request $request)
     {
         $request->merge(['email' => mb_strtolower(trim((string) $request->input('email')))]);
         // Contraseña de 12 caracteres como mínimo, igual que la del superadmin
@@ -36,7 +34,7 @@ class SuperadminController extends Controller
         return back()->with('estado', __('web.admin_creado', ['usuario' => $admin->username]));
     }
 
-    public function actualizar(Request $request, User $usuario): RedirectResponse
+    public function actualizar(Request $request, User $usuario)
     {
         $this->comprobarQueEsAdmin($usuario);
 
@@ -65,7 +63,7 @@ class SuperadminController extends Controller
         return back()->with('estado', __('web.usuario_actualizado', ['usuario' => $usuario->username]));
     }
 
-    public function cambiarEstado(Request $request, User $usuario): RedirectResponse
+    public function cambiarEstado(Request $request, User $usuario)
     {
         if ($usuario->is($request->user())) {
             return back()->withErrors(['general' => __('web.no_a_ti_mismo')]);

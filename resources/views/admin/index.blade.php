@@ -54,21 +54,23 @@
                                 <div class="acciones">
                                     <details class="desplegable" @if ($conErrores) open @endif>
                                         <summary class="boton boton-pequeno" data-i18n="boton.modificar">Modifica</summary>
-                                        <form class="desplegable-contenido" method="POST" action="{{ route('admin.usuarios.actualizar', $usuario) }}" novalidate>
+                                        <form class="desplegable-contenido" method="POST" action="{{ route('admin.usuarios.actualizar', $usuario) }}">
                                             @csrf
                                             @method('PUT')
-                                            @include('partials.campo', [
-                                                'id' => 'usuario-'.$usuario->id.'-username', 'nombre' => 'username',
-                                                'etiqueta' => 'Usuari', 'clave' => 'campo.usuario', 'maximo' => 40,
-                                                'valor' => $conErrores ? old('username') : $usuario->username,
-                                                'bolsaErrores' => $bolsa,
-                                            ])
-                                            @include('partials.campo', [
-                                                'id' => 'usuario-'.$usuario->id.'-email', 'nombre' => 'email', 'tipo' => 'email',
-                                                'etiqueta' => 'Correu', 'clave' => 'campo.correo',
-                                                'valor' => $conErrores ? old('email') : $usuario->email,
-                                                'bolsaErrores' => $bolsa,
-                                            ])
+                                            <div class="campo">
+                                                <label for="usuario-{{ $usuario->id }}-username" data-i18n="campo.usuario">Usuari</label>
+                                                <input type="text" id="usuario-{{ $usuario->id }}-username" name="username" value="{{ $conErrores ? old('username') : $usuario->username }}" maxlength="40">
+                                                @error('username', $bolsa)
+                                                    <p class="error-campo">{{ $message }}</p>
+                                                @enderror
+                                            </div>
+                                            <div class="campo">
+                                                <label for="usuario-{{ $usuario->id }}-email" data-i18n="campo.correo">Correu</label>
+                                                <input type="email" id="usuario-{{ $usuario->id }}-email" name="email" value="{{ $conErrores ? old('email') : $usuario->email }}">
+                                                @error('email', $bolsa)
+                                                    <p class="error-campo">{{ $message }}</p>
+                                                @enderror
+                                            </div>
                                             <button type="submit" class="boton boton-principal boton-pequeno" data-i18n="boton.guardar">Desa</button>
                                         </form>
                                     </details>
@@ -135,15 +137,16 @@
                                 <div class="acciones">
                                     <details class="desplegable" @if ($conErrores) open @endif>
                                         <summary class="boton boton-pequeno" data-i18n="boton.modificar">Modifica</summary>
-                                        <form class="desplegable-contenido" method="POST" action="{{ route('admin.puntuaciones.actualizar', $partida) }}" novalidate>
+                                        <form class="desplegable-contenido" method="POST" action="{{ route('admin.puntuaciones.actualizar', $partida) }}">
                                             @csrf
                                             @method('PUT')
-                                            @include('partials.campo', [
-                                                'id' => 'partida-'.$partida->session_id.'-puntos', 'nombre' => 'final_score', 'tipo' => 'number',
-                                                'etiqueta' => 'Punts', 'clave' => 'campo.puntos', 'minimo' => 0, 'maximo' => 1000000,
-                                                'valor' => $conErrores ? old('final_score') : $partida->final_score,
-                                                'bolsaErrores' => $bolsa,
-                                            ])
+                                            <div class="campo">
+                                                <label for="partida-{{ $partida->session_id }}-puntos" data-i18n="campo.puntos">Punts</label>
+                                                <input type="number" id="partida-{{ $partida->session_id }}-puntos" name="final_score" value="{{ $conErrores ? old('final_score') : $partida->final_score }}" min="0" max="1000000">
+                                                @error('final_score', $bolsa)
+                                                    <p class="error-campo">{{ $message }}</p>
+                                                @enderror
+                                            </div>
                                             <button type="submit" class="boton boton-principal boton-pequeno" data-i18n="boton.guardar">Desa</button>
                                         </form>
                                     </details>
