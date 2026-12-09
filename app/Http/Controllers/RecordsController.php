@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Game;
 use App\Models\GameSession;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
@@ -13,7 +12,7 @@ class RecordsController extends Controller
 {
     private const MAXIMO = 10;
 
-    public function index(Request $request): JsonResponse
+    public function index(Request $request)
     {
         $datos = $request->validate([
             'juego' => ['required', 'string'],
@@ -28,6 +27,7 @@ class RecordsController extends Controller
             if (! in_array($slug, array_column(config('juegos'), 'slug'), true)) {
                 throw ValidationException::withMessages(['juego' => [__('validation.exists', ['attribute' => 'juego'])]]);
             }
+
             return response()->json(['juego' => $slug, 'periodo' => $periodo, 'records' => []]);
         }
 
@@ -47,7 +47,7 @@ class RecordsController extends Controller
             ->orderByDesc('final_score')
             ->orderBy('date_time') // a igualdad de puntos, gana quien llegó antes
             ->orderBy('session_id')
-            ->lazy(100); // se leen de 100 en 100 hasta tener 10 jugadores distintos
+            ->get();
 
         // Cada jugador sale una sola vez, con su mejor partida.
         $records = [];

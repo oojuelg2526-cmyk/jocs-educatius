@@ -13,23 +13,29 @@
     {{-- Crear: el formulario se queda abierto si ha habido errores --}}
     <details class="desplegable seccion" @if ($errors->getBag('crear')->any()) open @endif>
         <summary class="boton boton-principal" data-i18n="admins.crear">Crea un administrador</summary>
-        <form class="tarjeta formulario" method="POST" action="{{ route('admin.administradores.crear') }}" novalidate>
+        <form class="formulario" method="POST" action="{{ route('admin.administradores.crear') }}">
             @csrf
-            @include('partials.campo', [
-                'id' => 'nuevo-username', 'nombre' => 'username', 'etiqueta' => 'Usuari', 'clave' => 'campo.usuario',
-                'valor' => $errors->getBag('crear')->any() ? old('username') : '', 'maximo' => 40,
-                'autocomplete' => 'off', 'bolsaErrores' => 'crear',
-                'ayuda' => 'Lletres, números, guions i guions baixos.', 'claveAyuda' => 'ayuda.usuario',
-            ])
-            @include('partials.campo', [
-                'id' => 'nuevo-email', 'nombre' => 'email', 'tipo' => 'email', 'etiqueta' => 'Correu', 'clave' => 'campo.correo',
-                'valor' => $errors->getBag('crear')->any() ? old('email') : '', 'autocomplete' => 'off', 'bolsaErrores' => 'crear',
-            ])
-            @include('partials.campo', [
-                'id' => 'nuevo-password', 'nombre' => 'password', 'tipo' => 'password', 'minimo' => 12,
-                'etiqueta' => 'Contrasenya', 'clave' => 'campo.contrasena', 'autocomplete' => 'new-password', 'bolsaErrores' => 'crear',
-                'ayuda' => 'Mínim 12 caràcters.', 'claveAyuda' => 'ayuda.contrasena12',
-            ])
+            <div class="campo">
+                <label for="nuevo-username" data-i18n="campo.usuario">Usuari</label>
+                <input type="text" id="nuevo-username" name="username" value="{{ $errors->getBag('crear')->any() ? old('username') : '' }}" maxlength="40">
+                @error('username', 'crear')
+                    <p class="error-campo">{{ $message }}</p>
+                @enderror
+            </div>
+            <div class="campo">
+                <label for="nuevo-email" data-i18n="campo.correo">Correu</label>
+                <input type="email" id="nuevo-email" name="email" value="{{ $errors->getBag('crear')->any() ? old('email') : '' }}">
+                @error('email', 'crear')
+                    <p class="error-campo">{{ $message }}</p>
+                @enderror
+            </div>
+            <div class="campo">
+                <label for="nuevo-password" data-i18n="campo.contrasena">Contrasenya</label>
+                <input type="password" id="nuevo-password" name="password" minlength="12">
+                @error('password', 'crear')
+                    <p class="error-campo">{{ $message }}</p>
+                @enderror
+            </div>
             <button type="submit" class="boton boton-principal" data-i18n="admins.crear">Crea un administrador</button>
         </form>
     </details>
@@ -66,25 +72,30 @@
                                 <div class="acciones">
                                     <details class="desplegable" @if ($conErrores) open @endif>
                                         <summary class="boton boton-pequeno" data-i18n="boton.modificar">Modifica</summary>
-                                        <form class="desplegable-contenido" method="POST" action="{{ route('admin.administradores.actualizar', $admin) }}" novalidate>
+                                        <form class="desplegable-contenido" method="POST" action="{{ route('admin.administradores.actualizar', $admin) }}">
                                             @csrf
                                             @method('PUT')
-                                            @include('partials.campo', [
-                                                'id' => 'admin-'.$admin->id.'-username', 'nombre' => 'username',
-                                                'etiqueta' => 'Usuari', 'clave' => 'campo.usuario', 'maximo' => 40,
-                                                'valor' => $conErrores ? old('username') : $admin->username, 'bolsaErrores' => $bolsa,
-                                            ])
-                                            @include('partials.campo', [
-                                                'id' => 'admin-'.$admin->id.'-email', 'nombre' => 'email', 'tipo' => 'email',
-                                                'etiqueta' => 'Correu', 'clave' => 'campo.correo',
-                                                'valor' => $conErrores ? old('email') : $admin->email, 'bolsaErrores' => $bolsa,
-                                            ])
-                                            @include('partials.campo', [
-                                                'id' => 'admin-'.$admin->id.'-password', 'nombre' => 'password', 'tipo' => 'password',
-                                                'etiqueta' => 'Contrasenya nova (opcional)', 'clave' => 'campo.contrasena_nueva',
-                                                'obligatorio' => false, 'minimo' => 12, 'autocomplete' => 'new-password', 'bolsaErrores' => $bolsa,
-                                                'ayuda' => 'Mínim 12 caràcters.', 'claveAyuda' => 'ayuda.contrasena12',
-                                            ])
+                                            <div class="campo">
+                                                <label for="admin-{{ $admin->id }}-username" data-i18n="campo.usuario">Usuari</label>
+                                                <input type="text" id="admin-{{ $admin->id }}-username" name="username" value="{{ $conErrores ? old('username') : $admin->username }}" maxlength="40">
+                                                @error('username', $bolsa)
+                                                    <p class="error-campo">{{ $message }}</p>
+                                                @enderror
+                                            </div>
+                                            <div class="campo">
+                                                <label for="admin-{{ $admin->id }}-email" data-i18n="campo.correo">Correu</label>
+                                                <input type="email" id="admin-{{ $admin->id }}-email" name="email" value="{{ $conErrores ? old('email') : $admin->email }}">
+                                                @error('email', $bolsa)
+                                                    <p class="error-campo">{{ $message }}</p>
+                                                @enderror
+                                            </div>
+                                            <div class="campo">
+                                                <label for="admin-{{ $admin->id }}-password" data-i18n="campo.contrasena_nueva">Contrasenya nova (opcional)</label>
+                                                <input type="password" id="admin-{{ $admin->id }}-password" name="password" minlength="12">
+                                                @error('password', $bolsa)
+                                                    <p class="error-campo">{{ $message }}</p>
+                                                @enderror
+                                            </div>
                                             <button type="submit" class="boton boton-principal boton-pequeno" data-i18n="boton.guardar">Desa</button>
                                         </form>
                                     </details>
