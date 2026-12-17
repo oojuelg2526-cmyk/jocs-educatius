@@ -78,13 +78,13 @@
     color: var(--azul);
 }
 
-/* Cada casilla dibuja medio tramo hacia las casillas vecinas del camino. */
+/* Tauler i caselles */
 #tablero {
     display: grid;
     width: min(100%, 26rem);
     margin-inline: auto;
     border: 2px solid var(--azul);
-    background: var(--azul);
+    background: #d5b59a;
     touch-action: none;
     user-select: none;
 }
@@ -102,13 +102,27 @@
 }
 
 .casilla {
+    position: relative;
+    isolation: isolate;
     display: grid;
     place-items: center;
     min-width: 0;
     aspect-ratio: 1;
-    border: 1px solid #a39a847a;
+    overflow: hidden;
+    border: 0;
     padding: 0;
-    background-color: #f5eddc;
+    background-color: transparent;
+    color: var(--azul);
+    cursor: pointer;
+}
+
+/* El recorregut es dibuixa per damunt de les imatges i els carrers. */
+.casilla::before {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    content: "";
+    pointer-events: none;
     background-image:
         linear-gradient(var(--norte, transparent), var(--norte, transparent)),
         linear-gradient(var(--sur, transparent), var(--sur, transparent)),
@@ -117,12 +131,10 @@
     background-position: center top, center bottom, right center, left center;
     background-size: 4px 50%, 4px 50%, 50% 4px, 50% 4px;
     background-repeat: no-repeat;
-    color: var(--azul);
-    cursor: pointer;
 }
 
 .casilla:hover {
-    background-color: #e9e1cd;
+    background-color: #ffffff18;
 }
 
 .casilla:focus-visible {
@@ -137,7 +149,25 @@
 }
 
 .casilla img {
-    width: min(72%, 2.75rem);
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* Estova la vora de la peça perquè s'integri amb el carrer. */
+    mask-image:
+        linear-gradient(to right, transparent, #000 6% 94%, transparent),
+        linear-gradient(to bottom, transparent, #000 6% 94%, transparent);
+    mask-composite: intersect;
+}
+
+/* Retalla la franja fosca de la foto fins al paviment del passeig. */
+.casilla[data-tipo="calle"] img,
+.casilla[data-tipo="pergamino"] img {
+    transform: scale(1.15);
+    mask-image:
+        linear-gradient(to right, transparent 7%, #000 10% 90%, transparent 93%),
+        linear-gradient(to bottom, transparent 7%, #000 10% 90%, transparent 93%);
 }
 
 .simbolo,
@@ -153,6 +183,10 @@
     place-items: center;
     font-weight: bold;
     line-height: 1;
+}
+
+.casilla .distintivo {
+    z-index: 2;
 }
 
 .casilla.norte {
@@ -171,46 +205,54 @@
     --oeste: var(--azul);
 }
 
-.casilla.trazada {
-    background-color: #e6e9e4;
+.casilla.trazada::before {
+    filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff);
 }
 
 .casilla.trazada[data-tipo="calle"]::after {
     content: "";
+    z-index: 2;
     width: .55rem;
     height: .55rem;
     border-radius: 50%;
     background: var(--azul);
 }
 
-.casilla[data-tipo="origen"] img,
-.casilla[data-tipo="destino"] img,
-.casilla[data-tipo="plaza"] img,
 .simbolo {
     border: 1px solid currentColor;
     border-radius: .3rem;
     background: var(--papel-2);
-}
-
-.simbolo {
     flex-shrink: 0;
-    object-fit: contain;
+    object-fit: cover;
 }
 
-.casilla[data-tipo="destino"] {
+.casilla[data-tipo="origen"],
+.simbolo.origen {
+    color: var(--azul);
+}
+
+.casilla[data-tipo="destino"],
+.simbolo.destino {
     color: var(--rojo-oscuro);
 }
 
-.casilla[data-tipo="origen"] .distintivo,
-.distintivo.origen {
-    background: var(--azul);
-    color: var(--papel-2);
+.casilla[data-tipo="origen"]::after,
+.casilla[data-tipo="destino"]::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    border: 3px solid currentColor;
+    pointer-events: none;
 }
 
-.casilla[data-tipo="destino"] .distintivo,
-.distintivo.destino {
-    background: var(--rojo-oscuro);
-    color: var(--papel-2);
+.simbolo.origen,
+.simbolo.destino {
+    border-width: 2px;
+}
+
+.casilla[data-tipo="destino"]::after,
+.simbolo.destino {
+    border-style: dashed;
 }
 
 .casilla[data-tipo="pergamino"] .distintivo,
@@ -232,15 +274,17 @@
 
 .casilla[data-tipo="residencial"],
 .casilla[data-tipo="equipamiento"] {
-    background-color: var(--papel-3);
     cursor: default;
 }
 
-.casilla[data-tipo="verde"],
 .simbolo.verde {
     color: #284d3d;
     background-color: #dce4cc;
     background-image: repeating-linear-gradient(135deg, transparent 0 6px, #35624f28 6px 8px);
+    cursor: default;
+}
+
+.casilla[data-tipo="verde"] {
     cursor: default;
 }
 
@@ -249,9 +293,17 @@
     color: var(--sepia);
 }
 
-.casilla[data-tipo="plaza"] img,
+.casilla[data-tipo="plaza"]::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    box-shadow: inset 0 0 0 3px #d9a957;
+    pointer-events: none;
+}
+
 .simbolo.plaza {
-    background: #f4e5b8;
+    border-color: #b88435;
+    outline: 1px solid #b88435;
 }
 
 .leyenda {

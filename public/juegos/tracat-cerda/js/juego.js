@@ -3,6 +3,7 @@ import { flechas, niveles, prepararMapa, textos } from "./datos.js";
 import {
     guardarIdioma,
     guardarProgreso,
+    guardarDatosServidor,
     guardarVictoria,
     leerIdioma,
     leerPartida
@@ -17,6 +18,10 @@ import {
     prepararLeyenda
 } from "./interfaz.js";
 
+// Constantes para el juego
+const idJuego = "tracat-cerda";
+const inicioSesion = new Date(Cerda.inicioSesion(idJuego));
+
 document.addEventListener(
     "DOMContentLoaded",
     () => {
@@ -29,6 +34,11 @@ document.addEventListener(
             camino: []
         };
         let mapa;
+        let inicioDeNivel = 0;
+        let avancesValidos = 0;
+        let intentosInvalidos = 0;
+        let deshaceres = 0;
+
         idioma.value = leerIdioma();
         let diccionario = textos[idioma.value];
         let puntero = null;
@@ -142,6 +152,9 @@ document.addEventListener(
         }
 
         function cargarNivel(id, caminoGuardado) {
+            inicioDeNivel = Date.now();
+            avancesValidos = 0;
+            intentosInvalidos = 0;
             partida.numero = id;
             partida.camino = [];
             partida.mensaje = "inicio";
@@ -174,6 +187,8 @@ document.addEventListener(
         }
 
         function quitarPaso() {
+            // Contar los deshaceres y añadir su guardado en Laravel
+            deshaceres++;
             partida.camino.pop();
             mostrarAviso("deshecho");
             guardarCambio();
@@ -196,12 +211,34 @@ document.addEventListener(
             const error = errorDePaso(posicion);
             if (error !== null) {
                 mostrarAviso(error, "error");
+                intentosInvalidos++;
                 return false;
+            }
+
+            if (camino.length > 0) {
+                avancesValidos++;
             }
 
             camino.push(posicion);
             if (posicion === mapa.destino) {
                 completarNivel();
+
+                const segundosDeNivel = Math.round((Date.now() - inicioDeNivel) / 1000);
+
+                // Guardar los datos del juego en el servidor para que se puedan consultar desde la web.
+                guardarDatosServidor({
+                    username: Cerda.usuario(),
+                    session_id: Cerda.sesionActual(idJuego),
+                    date_time: new Date(Cerda.inicioSesion(idJuego)).toISOString(),
+                    session_length: Cerda.segundosDeSesion(idJuego),
+                    game: idJuego,
+                    level: partida.numero + 1,
+                    level_time: segundosDeNivel,
+                    moves_count: avancesValidos,
+                    errors_made: intentosInvalidos,
+                    undo_count: deshaceres,
+                    final_score: 0
+                });
             } else if (posicion === mapa.plaza) {
                 mostrarAviso("continuaPlaza", "correcto");
             } else if (mapa.tipos[posicion] === "pergamino") {

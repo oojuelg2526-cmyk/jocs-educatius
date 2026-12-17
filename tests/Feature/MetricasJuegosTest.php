@@ -57,12 +57,11 @@ class MetricasJuegosTest extends TestCase
         $this->assertSame('memory', GameSession::find($sesion)->game->slug);
     }
 
-    // Juego 2 (tracat-cerda): aún no envía métricas. Se prueba con los campos que enviaba
-    // el antiguo Eixample (sin estrellas) para que el slug nuevo ya funcione cuando las envíe.
+    // tracat-cerda/js/juego.js → intentarPaso al llegar al destino.
     public function test_juego_2_tracat_cerda(): void
     {
         $sesion = '7a2e3d4c-5b6f-4071-9283-a4b5c6d7e8f9';
-        $this->postJson('/api/guardar-metricas', [
+        $datos = [
             'username' => 'maria',
             'session_id' => $sesion,
             'game' => 'tracat-cerda',
@@ -70,20 +69,36 @@ class MetricasJuegosTest extends TestCase
             'date_time' => '2026-11-24T09:10:00.000Z',
             'session_length' => 300,
             'level_time' => 140,
-            'final_score' => 360,
+            'final_score' => 0,
             'errors_made' => 2,
             'moves_count' => 54,
-            'help_clicks' => 2,
-            'completed' => true,
-        ])->assertCreated();
+            'undo_count' => 0,
+        ];
+        $this->postJson('/api/guardar-metricas', $datos)->assertCreated();
 
         $intento = $this->intentoDe($sesion);
         $this->assertSame(2, $intento->level->level_no);
         $this->assertSame(2, $intento->errors_made);
         $this->assertSame(54, $intento->moves_count);
-        $this->assertSame(360, $intento->score);
+        $this->assertSame(0, $intento->score);
         $this->assertSame(0, $intento->stars);
         $this->assertTrue($intento->completed);
+
+        $metrica = GameSession::findOrFail($sesion)->metrics()->where('metric_key', 'undo_count')->firstOrFail();
+        $this->assertSame(0, (int) $metrica->pivot->value);
+
+        $this->postJson('/api/guardar-metricas', array_replace($datos, [
+            'level' => 3,
+            'session_length' => 500,
+            'undo_count' => 3,
+        ]))->assertCreated();
+
+        $this->assertDatabaseCount('session_metrics', 1);
+        $this->assertDatabaseHas('session_metrics', [
+            'session_id' => $sesion,
+            'metric_id' => $metrica->id,
+            'value' => 3,
+        ]);
     }
 
     // lineaDelTiempo/js/game.js → guardarMetricasBD (con sus propios nombres y sin "completed")

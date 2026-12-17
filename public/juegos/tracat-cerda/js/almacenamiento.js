@@ -1,6 +1,7 @@
 const claveProgreso = "cerda_tracat";
 const claveIdioma = "cerda_lang";
 
+// Mantiene el juego abierto aunque el navegador no permita guardar.
 function leerDato(clave, esJson = false) {
     try {
         const guardado = localStorage.getItem(clave);
@@ -11,6 +12,7 @@ function leerDato(clave, esJson = false) {
     }
 }
 
+// Mantiene el juego abierto aunque el navegador no permita guardar.
 export function leerPartida() {
     const progreso = leerDato(claveProgreso, true) ?? {};
     const camino = progreso.camino ?? progreso.cami;
@@ -30,8 +32,14 @@ function guardarDato(clave, valor) {
     }
 }
 
+// Mantiene el juego abierto aunque el navegador no permita guardar.
 export function guardarProgreso({ numero, desbloqueado, camino }) {
     guardarDato(claveProgreso, JSON.stringify({ numero, desbloqueado, camino }));
+}
+
+// Crear un registro de los datos comunes del juego en el servidor.
+export function guardarDatosServidor(datos) {
+    return Cerda.enviar(datos);
 }
 
 export function guardarVictoria(nivel) {

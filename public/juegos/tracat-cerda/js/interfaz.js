@@ -8,8 +8,22 @@ export function obtenerElementos() {
         lineaTiempo: document.getElementById("linea-tiempo"),
         leyendaPlaza: document.getElementById("leyenda-plaza")
     };
-    const ids = ["juego", "bloqueo", "tablero", "idioma", "aviso", "pasos", "pergaminos",
-        "reiniciar", "deshacer", "siguiente", "niveles", "mision", "objetivo", "explicacion"];
+    const ids = [
+        "juego",
+        "bloqueo",
+        "tablero",
+        "idioma",
+        "aviso",
+        "pasos",
+        "pergaminos",
+        "reiniciar",
+        "deshacer",
+        "siguiente",
+        "niveles",
+        "mision",
+        "objetivo",
+        "explicacion"
+    ];
     for (const id of ids) {
         elementos[id] = document.getElementById(id);
     }
@@ -56,9 +70,10 @@ export function crearTablero(elementos, mapa) {
         casilla.dataset.posicion = String(casillas.length);
         casilla.dataset.tipo = tipo;
 
-        if (tipo !== "calle") {
-            casilla.appendChild(crearIcono(tipo));
+        if (tipo === "pergamino") {
+            casilla.appendChild(crearIcono("calle"));
         }
+        casilla.appendChild(crearIcono(tipo));
         tablero.appendChild(casilla);
         casillas.push(casilla);
     }
@@ -82,7 +97,7 @@ export function pintarTablero({ elementos, mapa, partida, diccionario, recogidos
         casilla.tabIndex = posicion === posicionActiva ? 0 : -1;
 
         const fila = Math.floor(posicion / tamano) + 1;
-        const columna = posicion % tamano + 1;
+        const columna = (posicion % tamano) + 1;
         const tipo = casilla.dataset.tipo;
         let nombre = `${diccionario.fila} ${fila}, ${diccionario.columna} ${columna} · ${diccionario[tipo]}`;
         if (trazada) {
@@ -92,7 +107,8 @@ export function pintarTablero({ elementos, mapa, partida, diccionario, recogidos
                     casilla.classList.add(direcciones[vecina - posicion]);
                 }
             }
-            const detalle = tipo === "pergamino" ? diccionario.pergaminoRecogido : diccionario.tramoTrazado;
+            const detalle =
+                tipo === "pergamino" ? diccionario.pergaminoRecogido : diccionario.tramoTrazado;
             nombre += ` · ${detalle}`;
         }
         casilla.setAttribute("aria-label", nombre);
