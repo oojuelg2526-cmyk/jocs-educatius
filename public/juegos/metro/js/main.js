@@ -23,9 +23,6 @@ const MESSAGES = {
 let game = null;
 let timer = null;
 let finished = false;
-let calm = localStorage.getItem("cerda_calm") === "true"; // modo tranquilo: sin tiempo y sin restar puntos
-let namesOn = false; // los nombres de las estaciones se están viendo
-let pausedCard = false; // la tarjeta abierta es la de pausa (y no la de instrucciones)
 let helpOpen = false; // true mientras se enseñan las instrucciones
 const session = newSession(); // una sesión por cada vez que se abre el juego
 const sessionStart = Cerda.inicioSesion("metro"); // cuándo empezó la visita (si se recarga, no cambia)
@@ -41,49 +38,12 @@ function everySecond() {
   }
 }
 
-// En modo tranquilo el nivel no tiene límite de tiempo (se hace una copia, los datos originales no cambian).
-function levelFor(level) {
-  if (calm) {
-    return Object.assign({}, level, { timeLimit: null });
-  }
-  return level;
-}
-
-// El texto del botón de los nombres depende de si se ven o no, y de si cuesta puntos.
-function updateHelpButton() {
-  let key = "help";
-  if (namesOn) {
-    key = "help_off";
-  } else if (calm) {
-    key = "help_free";
-  }
-  byId("help").textContent = t(key);
-}
-
-// Si el jugador está en un cruce de líneas, dice qué botón pulsar para cambiar. Si no, null.
-function changeMessage(game) {
-  const here = cellAt(game, game.row, game.col);
-  if (here.type !== "station" || here.lines.length < 2) {
-    return null;
-  }
-  const others = [];
-  for (let i = 0; i < here.lines.length; i++) {
-    if (here.lines[i] !== game.line) {
-      others.push(LINE_NAMES[here.lines[i]]);
-    }
-  }
-  return t("msg_change", { lines: others.join(" " + t("or") + " ") });
-}
-
 // Empieza (o reinicia) el nivel n.
 function startLevel(n) {
   clearInterval(timer);
   hideCard();
   finished = false;
-  game = createGame(levelFor(LEVELS[n - 1]));
-  namesOn = false;
-  byId("board").classList.remove("show-names");
-  updateHelpButton();
+  game = createGame(LEVELS[n - 1]);
   buildBoard(game);
   renderMission(game);
   renderLevelTabs(n, lastLevelCompleted());
@@ -93,12 +53,7 @@ function startLevel(n) {
   byId("tip-box").open = false; // el consejo empieza cerrado: se abre pulsando «Consejo»
 
   const here = cellAt(game, game.row, game.col);
-  let start = t("msg_start", { station: t(here.nameKey), line: LINE_NAMES[game.line] });
-  const change = changeMessage(game);
-  if (change !== null) {
-    start += " " + change; // si se empieza en un cruce, también se dice cómo cambiar de línea
-  }
-  showMessage(start);
+  showMessage(t("msg_start", { station: t(here.nameKey), line: LINE_NAMES[game.line] }));
 
   timer = setInterval(everySecond, 1000);
 }
@@ -127,7 +82,6 @@ function goHome() {
 // Enseña las instrucciones. Si hay una partida en marcha, el reloj se para mientras tanto.
 function showHowToPlay() {
   helpOpen = true;
-  pausedCard = false;
   clearInterval(timer);
   showCard(t("how_title"), "", [
     { label: t("how_start"), primary: true, onClick: closeHowToPlay },
@@ -136,7 +90,6 @@ function showHowToPlay() {
 
 function closeHowToPlay() {
   helpOpen = false;
-  pausedCard = false;
   hideCard();
   if (game !== null && finished === false) {
     timer = setInterval(everySecond, 1000); // el reloj sigue
@@ -193,7 +146,6 @@ function step(dir) {
     return;
   }
   const res = move(game, dir);
-  const change = changeMessage(game);
 
   if (res.event === "missing-pieces") {
     showMessage(t("msg_missing", { n: res.left }), "warn");
@@ -204,8 +156,6 @@ function step(dir) {
   } else if (MESSAGES[res.event] !== undefined) {
     const message = MESSAGES[res.event];
     showMessage(t(message[0]), message[1]);
-  } else if (res.station && change !== null) {
-    showMessage(change, "good"); // cruce de líneas: se explica cómo cambiar
   } else if (res.station) {
     // cada estación tiene su "¿Sabías que...?": st_catalunya -> fact_catalunya
     const factKey = res.station.nameKey.replace("st_", "fact_");
@@ -223,13 +173,6 @@ function step(dir) {
 
 // Teclas
 function onKey(e) {
-  if (e.key === "Escape" && helpOpen) {
-    closeHowToPlay(); // Escape cierra las instrucciones o la pausa
-    return;
-  }
-  if (e.repeat) {
-    return; // si se deja la tecla apretada, la ficha no corre
-  }
   const dir = KEYS[e.key.toLowerCase()];
   if (dir === undefined || e.target.tagName === "SELECT") {
     return;
@@ -267,62 +210,11 @@ function onHelp() {
   if (game === null || finished || helpOpen) {
     return;
   }
-  namesOn = toggleNames();
-  if (namesOn && calm === false) {
-    useHelp(game); // enseñar los nombres cuesta 50 puntos, salvo en modo tranquilo
-  }
-  updateHelpButton();
+  useHelp(game);
+  flashNames();
   render(game);
 }
 byId("help").addEventListener("click", onHelp);
-
-// Botón "¿Qué hago ahora?": repite lo importante según dónde estés
-function onNow() {
-  if (game === null || finished || helpOpen) {
-    return;
-  }
-  let text;
-  if (piecesLeft(game) === 0) {
-    text = t("msg_all_pieces", { station: t(game.level.stations[game.level.end].nameKey) });
-  } else {
-    text = t("now_pieces", { n: piecesLeft(game) });
-  }
-  const change = changeMessage(game);
-  if (change !== null) {
-    text += " " + change;
-  }
-  showMessage(text, "good");
-}
-byId("now").addEventListener("click", onNow);
-
-// Botón "Pausa": para el reloj y tapa el juego hasta que se pulse "Seguir jugando"
-function onPause() {
-  if (game === null || finished || helpOpen) {
-    return;
-  }
-  showPause();
-}
-function showPause() {
-  helpOpen = true;
-  pausedCard = true;
-  clearInterval(timer);
-  showCard(t("pause_title"), t("pause_text"), [
-    { label: t("resume"), primary: true, onClick: closeHowToPlay },
-  ]);
-}
-byId("pause").addEventListener("click", onPause);
-
-// Casilla "Modo tranquilo"
-function onCalm() {
-  calm = byId("calm").checked;
-  localStorage.setItem("cerda_calm", String(calm));
-  if (game !== null) {
-    game.level = levelFor(LEVELS[game.level.id - 1]);
-  }
-  updateHelpButton();
-}
-byId("calm").checked = calm;
-byId("calm").addEventListener("change", onCalm);
 
 // Botón "Empezar de nuevo"
 function onRestart() {
@@ -355,10 +247,7 @@ function onLanguage() {
   renderLevelTabs(game.level.id, lastLevelCompleted());
   render(game);
   followToken(game, "auto");
-  updateHelpButton();
-  if (helpOpen && pausedCard) {
-    showPause();
-  } else if (helpOpen) {
+  if (helpOpen) {
     showHowToPlay(); // se vuelve a escribir en el idioma nuevo
   }
 }
@@ -391,7 +280,6 @@ function startGame() {
   langSelect.value = idioma;
   document.documentElement.lang = idioma;
   applyTexts();
-  updateHelpButton();
 
   // el juego 4 solo se abre si se han superado los 3 anteriores
   if (ultimoJuegoSuperado() < 3) {

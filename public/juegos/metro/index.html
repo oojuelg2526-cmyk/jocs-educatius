@@ -6,7 +6,7 @@
   <title>Laberinto de metro</title>
   <link rel="stylesheet" href="/css/variables.css">
   <link rel="stylesheet" href="/css/comun.css">
-  <link rel="stylesheet" href="css/metro.css?v=24">
+  <link rel="stylesheet" href="css/metro.css?v=22">
 </head>
 <body>
   <a class="skip" href="#main" data-i18n="skip">Saltar al contenido</a>
@@ -61,19 +61,13 @@
       </ul>
 
       <div class="panel-buttons">
-        <button id="help" class="btn" type="button"></button>
-        <button id="now" class="btn secondary" type="button" data-i18n="now">¿Qué hago ahora?</button>
-        <button id="pause" class="btn secondary" type="button" data-i18n="pause">Pausa</button>
+        <button id="help" class="btn" type="button" data-i18n="help">Mirar el plano (−50)</button>
         <button id="restart" class="btn secondary" type="button" data-i18n="restart">Empezar de nuevo</button>
         <button id="how" class="btn secondary" type="button" data-i18n="how_button">¿Cómo se juega?</button>
       </div>
 
-      <p class="hint" data-i18n="help_hint"></p>
-      <label class="calm"><input type="checkbox" id="calm"> <span data-i18n="calm"></span></label>
-      <div class="keys">
-        <img src="img/flechas.svg" alt="" width="104" height="70">
-        <p class="hint" data-i18n="controls">Flechas del teclado (o WASD)</p>
-      </div>
+      <p class="hint" data-i18n="help_hint">Enseña los nombres durante 3 segundos.</p>
+      <p class="hint" data-i18n="controls">Mueve la ficha con las flechas o WASD.</p>
     </aside>
   </main>
 
@@ -85,11 +79,11 @@
 
   <script src="/js/sesion.js"></script>
   <script src="../../js/progresion.js"></script>
-  <script src="js/levels.js?v=24"></script>
-  <script src="js/lang.js?v=24"></script>
-  <script src="js/game.js?v=24"></script>
-  <script src="js/ui.js?v=24"></script>
-  <script src="js/storage.js?v=24"></script>
-  <script src="js/main.js?v=24"></script>
+  <script src="js/levels.js?v=22"></script>
+  <script src="js/lang.js?v=22"></script>
+  <script src="js/game.js?v=22"></script>
+  <script src="js/ui.js?v=22"></script>
+  <script src="js/storage.js?v=22"></script>
+  <script src="js/main.js?v=22"></script>
 </body>
 </html>

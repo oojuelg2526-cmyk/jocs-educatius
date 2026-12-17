@@ -201,7 +201,7 @@ test("los nombres y datos curiosos de las estaciones existen en los 3 idiomas, y
         claves.push(nombre, nombre.replace("st_", "fact_")); // el nombre y su dato curioso
       }
     }
-    for (const k of ["how_title", "how_1", "how_2", "how_3", "how_start", "msg_change", "or", "how_button", "msg_all_pieces"]) {
+    for (const k of ["how_title", "how_who", "how_goal", "how_move", "how_map", "how_lines", "how_obstacles", "how_score", "how_time", "how_start", "how_button", "msg_all_pieces"]) {
       claves.push(k);
     }
     for (const idioma of ["es", "ca", "en"]) {
