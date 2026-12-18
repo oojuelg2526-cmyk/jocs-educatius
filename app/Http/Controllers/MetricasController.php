@@ -2,17 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\MetricDefinition;
-
 use App\Models\Game;
 use App\Models\GameSession;
+use App\Models\MetricDefinition;
 use App\Models\User;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use Illuminate\View\View;
 
 // Recibe el resultado de un nivel de cualquier juego y lo guarda en la base de datos.
 // La ruta lleva la sesión de la web (middleware "web"), así que se sabe quién ha iniciado sesión:
@@ -20,13 +17,13 @@ use Illuminate\View\View;
 //   - sin sesión, la partida es de una cuenta de invitado con el nombre que envía el juego.
 class MetricasController extends Controller
 {
-    public function informe(): View
+    public function informe()
     {
         return view('admin.metricas');
     }
 
     // Esta ruta entrega las sesiones a la vista. Python las analiza en el navegador.
-    public function datos(): JsonResponse
+    public function datos()
     {
         $sesiones = GameSession::query()
             ->with(['user:id,username', 'game:id,slug', 'attempts.level:id,level_no'])
@@ -64,14 +61,15 @@ class MetricasController extends Controller
 
         return response()->json(['sessions' => $sesiones, 'limit' => 10000]);
     }
-    public function guardar(Request $request): JsonResponse
+
+    public function guardar(Request $request)
     {
         // El juego 3 envía "nivel_jugado" y "hints_used".
         // Aquí se copian a los nombres comunes: "level" y "help_clicks".
-        if (!$request->has('level') && $request->has('nivel_jugado')) {
+        if (! $request->has('level') && $request->has('nivel_jugado')) {
             $request->merge(['level' => $request->input('nivel_jugado')]);
         }
-        if (!$request->has('help_clicks') && $request->has('hints_used')) {
+        if (! $request->has('help_clicks') && $request->has('hints_used')) {
             $request->merge(['help_clicks' => $request->input('hints_used')]);
         }
 
@@ -146,25 +144,26 @@ class MetricasController extends Controller
             'final_score' => $puntosTotales,
         ]);
 
-        // Traza el camino de Cerdà envía el total de pasos deshechos en la sesión. Se guarda como métrica adicional.
+        // Traça el camí de Cerdà envía el total de pasos deshechos de la sesión. Se guarda como métrica adicional.
         if ($juego->slug === 'tracat-cerda' && isset($datos['undo_count'])) {
-            $metrica = $juego -> metricDefinitions() -> where('metric_key', 'undo_count') -> first();
+            $metrica = $juego->metricDefinitions()->where('metric_key', 'undo_count')->first();
 
-        if ($metrica === null) {
-            $metrica = new MetricDefinition();
-            $metrica->game_id = $juego->id;
-            $metrica->metric_key = 'undo_count';
-            $metrica->description = 'Pasos deshechos';
-            $metrica->value_type = 'int';
-            $metrica->save();
+            if ($metrica === null) {
+                $metrica = new MetricDefinition;
+                $metrica->game_id = $juego->id;
+                $metrica->metric_key = 'undo_count';
+                $metrica->description = 'Pasos deshechos';
+                $metrica->value_type = 'int';
+                $metrica->save();
             }
+
             $metricaGuardada = $sesion->metrics()->where('metric_definitions.id', $metrica->id)->first();
 
-        if ($metricaGuardada === null) {
-            $sesion->metrics()->attach($metrica->id, ['value' => $datos['undo_count']]);
-        } else {
-            $metricaGuardada->pivot->value = $datos['undo_count'];
-            $metricaGuardada->pivot->save();
+            if ($metricaGuardada === null) {
+                $sesion->metrics()->attach($metrica->id, ['value' => $datos['undo_count']]);
+            } else {
+                $metricaGuardada->pivot->value = $datos['undo_count'];
+                $metricaGuardada->pivot->save();
             }
         }
 
@@ -185,23 +184,25 @@ class MetricasController extends Controller
         //    El nombre que envía el juego no cuenta, así nadie juega a nombre de otro.
         $autenticado = $request->user();
         if ($autenticado !== null) {
-            if (!$autenticado->is_active) {
+            if (! $autenticado->is_active) {
                 return null;
             }
+
             return $autenticado;
         }
 
         // 2. Sin sesión: cuenta de invitado. Se crea la primera vez que envía datos.
         $usuario = User::firstOrCreate(
             ['username' => $nombre],
-            ['email' => $nombre . '@' . User::DOMINIO_INVITADO, 'password' => Str::random(40), 'role' => 'player']
+            ['email' => $nombre.'@'.User::DOMINIO_INVITADO, 'password' => Str::random(40), 'role' => 'player']
         );
         // Si el nombre es de una cuenta registrada (jugador con contraseña, admin o superadmin),
         // sin sesión no se puede usar: hay que iniciar sesión.
         // (is_active es null en una cuenta recién creada: la BD la crea activa)
-        if (!$usuario->esInvitado() || $usuario->is_active === false) {
+        if (! $usuario->esInvitado() || $usuario->is_active === false) {
             return null;
         }
+
         return $usuario;
     }
 

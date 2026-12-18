@@ -51,7 +51,17 @@ class LoginTest extends TestCase
         $this->from('/login')
             ->post('/login', ['username' => 'maria', 'password' => 'otra'])
             ->assertRedirect('/login')
-            ->assertSessionHasErrors('username');
+            ->assertSessionHas('error');
+
+        $this->assertGuest();
+    }
+
+    public function test_sin_rellenar_el_formulario_no_entra(): void
+    {
+        $this->from('/login')
+            ->post('/login', [])
+            ->assertRedirect('/login')
+            ->assertSessionHasErrors(['username', 'password']);
 
         $this->assertGuest();
     }

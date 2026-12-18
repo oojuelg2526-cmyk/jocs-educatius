@@ -7,7 +7,6 @@ use App\Models\LevelAttempt;
 use App\Models\User;
 use Database\Seeders\GameSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class MetricasApiTest extends TestCase

@@ -5,8 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\AuditLog;
 use App\Models\GameSession;
 use App\Models\User;
-use Illuminate\Contracts\View\View;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -17,29 +15,29 @@ class AdminController extends Controller
 {
     private const POR_PAGINA = 15;
 
-    public function index(Request $request): View
+    public function index(Request $request)
     {
         $buscar = trim((string) $request->query('buscar', ''));
 
-        $usuarios = User::where('role', 'player')
-            ->when($buscar !== '', function ($consulta) use ($buscar) {
-                $consulta->where(function ($donde) use ($buscar) {
-                    $donde->where('username', 'like', "%{$buscar}%")
-                        ->orWhere('email', 'like', "%{$buscar}%");
-                });
-            })
-            ->orderBy('username')
+        $consultaUsuarios = User::where('role', 'player');
+        if ($buscar !== '') {
+            $consultaUsuarios->where(function ($donde) use ($buscar) {
+                $donde->where('username', 'like', "%{$buscar}%")
+                    ->orWhere('email', 'like', "%{$buscar}%");
+            });
+        }
+        $usuarios = $consultaUsuarios->orderBy('username')
             ->paginate(self::POR_PAGINA, ['*'], 'pagina_usuarios')
             ->withQueryString();
 
         // Partidas de todos: jugadores, invitados y también las que juegan los administradores
-        $partidas = GameSession::with(['user', 'game'])
-            ->when($buscar !== '', function ($consulta) use ($buscar) {
-                $consulta->whereHas('user', function ($donde) use ($buscar) {
-                    $donde->where('username', 'like', "%{$buscar}%");
-                });
-            })
-            ->orderByDesc('final_score')
+        $consultaPartidas = GameSession::with(['user', 'game']);
+        if ($buscar !== '') {
+            $consultaPartidas->whereHas('user', function ($donde) use ($buscar) {
+                $donde->where('username', 'like', "%{$buscar}%");
+            });
+        }
+        $partidas = $consultaPartidas->orderByDesc('final_score')
             ->orderByDesc('date_time')
             ->paginate(self::POR_PAGINA, ['*'], 'pagina_puntos')
             ->withQueryString();
@@ -52,7 +50,7 @@ class AdminController extends Controller
         ]);
     }
 
-    public function actualizarUsuario(Request $request, User $usuario): RedirectResponse
+    public function actualizarUsuario(Request $request, User $usuario)
     {
         $this->comprobarQueEsJugador($usuario);
 
@@ -72,7 +70,7 @@ class AdminController extends Controller
         return back()->with('estado', __('web.usuario_actualizado', ['usuario' => $usuario->username]));
     }
 
-    public function cambiarEstado(Request $request, User $usuario): RedirectResponse
+    public function cambiarEstado(Request $request, User $usuario)
     {
         if ($usuario->is($request->user())) {
             return back()->withErrors(['general' => __('web.no_a_ti_mismo')]);
@@ -92,7 +90,7 @@ class AdminController extends Controller
         return back()->with('estado', $mensaje);
     }
 
-    public function actualizarPuntuacion(Request $request, GameSession $partida): RedirectResponse
+    public function actualizarPuntuacion(Request $request, GameSession $partida)
     {
         $this->comprobarQueEsJugador($partida->user);
 
@@ -114,7 +112,7 @@ class AdminController extends Controller
         return back()->with('estado', __('web.puntuacion_actualizada', ['usuario' => $partida->user->username]));
     }
 
-    public function borrarPuntuacion(Request $request, GameSession $partida): RedirectResponse
+    public function borrarPuntuacion(Request $request, GameSession $partida)
     {
         $jugador = $partida->user;
         $this->comprobarQueEsJugador($jugador);
