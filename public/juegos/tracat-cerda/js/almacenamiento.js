@@ -1,6 +1,5 @@
-const claveProgreso = "cerda_tracat_guiado";
-const claveEnfoque = "cerda_tracat_guiado_enfoque";
-const claveIdioma = "cerda_tracat_guiado_lang";
+const claveProgreso = "cerda_tracat";
+const claveIdioma = "cerda_lang";
 
 // Mantiene el juego abierto aunque el navegador no permita guardar.
 function leerDato(clave, esJson = false) {
@@ -38,19 +37,28 @@ export function guardarProgreso({ numero, desbloqueado, camino }) {
     guardarDato(claveProgreso, JSON.stringify({ numero, desbloqueado, camino }));
 }
 
+// Crear un registro de los datos comunes del juego en el servidor.
+export function guardarDatosServidor(datos) {
+    return Cerda.enviar(datos);
+}
+
+export function guardarVictoria(nivel) {
+    guardarDato("juego2Superado", "true");
+    const progreso = leerDato("cerda_progress", true) ?? {};
+    progreso.games = progreso.games ?? {};
+    if (!progreso.games[2] || progreso.games[2] === "completed") {
+        progreso.games[2] = {};
+    }
+    progreso.games[2].status = "completed";
+    progreso.games[2].last_level_completed = nivel;
+    guardarDato("cerda_progress", JSON.stringify(progreso));
+}
+
 export function leerIdioma() {
     const codigo = leerDato(claveIdioma);
-    return codigo === "ca" || codigo === "en" ? codigo : "es";
+    return codigo === "es" || codigo === "en" ? codigo : "ca";
 }
 
 export function guardarIdioma(codigo) {
     guardarDato(claveIdioma, codigo);
-}
-
-export function leerEnfoque() {
-    return leerDato(claveEnfoque) !== "false";
-}
-
-export function guardarEnfoque(activo) {
-    guardarDato(claveEnfoque, String(activo));
 }
